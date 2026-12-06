@@ -69,6 +69,14 @@ function wallClock(r, hourA, minA, { face = '#fbf8f0', rim = C.red } = {}) {
   s += line(0, 0, Math.sin(hourA) * r * 0.42, -Math.cos(hourA) * r * 0.42, { sw: 8 }) + line(0, 0, Math.sin(minA) * r * 0.62, -Math.cos(minA) * r * 0.62, { sw: 5, stroke: C.red });
   return s + circle(0, 0, 7, { fill: INK, stroke: 'none' });
 }
+// quiet floor dressing for the lower third (under captions/UI): soft shadow shapes, a box, a cable, a bin
+function floorDressing(y0, t = 0, { dark = '#7a7266' } = {}) {
+  return ellipse(540, y0 + 60, 520, 34, { fill: C.shadow, stroke: 'none', op: 0.6 }) +
+    path(`M-40,${y0 + 210} L1120,${y0 + 150} L1120,${y0 + 300} L-40,${y0 + 380} Z`, { fill: dark, stroke: 'none', op: 0.35 }) +
+    at({ x: 130, y: y0 + 300, s: 0.9 }, cardboardBox({ w: 170, h: 110, d: 40, tape: true })) +
+    path(`M300,${y0 + 330} C420,${y0 + 260} 560,${y0 + 360} 700,${y0 + 300} S820,${y0 + 250} 880,${y0 + 280}`, { sw: 10, op: 0.4 }) +
+    at({ x: 950, y: y0 + 290 }, path('M-56,-130 L56,-130 L44,0 L-44,0 Z', { fill: C.grey3, sw: 6 }) + line(-50, -112, 50, -112, { sw: 4, op: 0.4 }) + path('M-30,-130 q10,-30 24,-8 q14,-26 26,4', { fill: '#fbf8f0', sw: 4 }));
+}
 // rolling tumbleweed. Origin = centre
 function tumbleweed(r, rot) {
   let s = circle(0, 0, r + 4, { stroke: INK, sw: 7 }) + circle(0, 0, r, { stroke: '#e0bd7c', sw: 8 });
@@ -173,7 +181,7 @@ export default function (n) {
       id: 'nv1', from,
       sfx: [[tChip, 'sparkle', 0.8], [t3D, 'tick', 0.9], [t3D + 0.05, 'rise', 0.4], [tCurved, 'pop', 0.9]],
       render(t, ctx) {
-        const zoom = tween(t, 0, ctx.dur, 1.0, 1.07, ease.inOut), fx = tween(t, 0, ctx.dur, 540, 600);
+        const zoom = tween(t, 0, ctx.dur, 1.06, 1.12, ease.inOut), fx = tween(t, 0, ctx.dur, 540, 570);
         const on = ramp(t, t3D, t3D + 0.18, ease.out);
         const glowQ = t > tCurved ? 0.5 + 0.5 * Math.sin((t - tCurved) * 8) : 0;
         const ballR = 114 * (0.7 + 0.3 * pop(t, t3D, 0.4));
@@ -187,7 +195,7 @@ export default function (n) {
           bg('#c9d3c4'),
           rect(-200, -200, W + 400, 330, { fill: '#b9c4b3', stroke: 'none' }), line(-200, 130, W + 200, 130, { sw: 6 }),
           rect(250, 150, 580, 46, { fill: '#e9ecef', r: 10 }) + rect(270, 160, 540, 26, { fill: '#fdfbe9', r: 8, sw: 4 }) + flat('M270,196 L810,196 L900,330 L180,330 Z', '#fdfbe9', 0.18),
-          rect(-200, 1440, W + 400, 600, { fill: '#8c8374', stroke: 'none' }), line(-200, 1440, W + 200, 1440),
+          rect(-200, 1440, W + 400, 600, { fill: '#8c8374', stroke: 'none' }), line(-200, 1440, W + 200, 1440), floorDressing(1440, t),
           // wall: pegboard, calendar, shelf
           at({ x: 52, y: 330 }, pegboard(400, 290)),
           at({ x: 578, y: 410, r: 3 }, rect(-74, -84, 148, 176, { fill: '#fbf8f0' }) + rect(-74, -84, 148, 46, { fill: C.red }) + text('1995', 0, -50, { size: 40, fill: '#fff' }) +
@@ -212,10 +220,10 @@ export default function (n) {
           // sparkles
           ...[[150, 760, 0], [450, 760, 0.12], [520, 990, 0.24], [90, 1010, 0.06]].map(([x, y, d]) => t > tChip + d ? at({ x, y, s: popInOut(t, tChip + d, tChip + d + 1.3) * (0.8 + 0.2 * Math.sin(t * 9 + x)) }, star(0, 0, 30)) : ''),
           // "curved squares" label + arrow
-          t > tCurved ? at({ x: 0, y: 0 }, arrow(735, 645, 712, 752, ramp(t, tCurved, tCurved + 0.25, ease.out), { bend: -24 })) : '',
-          at({ x: 650, y: 612, r: -4, s: pop(t, tCurved, 0.3) }, label('curved squares', 0, 0, { size: 68 })),
+          t > tCurved ? at({ x: 0, y: 0 }, arrow(715, 645, 705, 752, ramp(t, tCurved, tCurved + 0.25, ease.out), { bend: -24 })) : '',
+          at({ x: 628, y: 612, r: -4, s: pop(t, tCurved, 0.3) }, label('curved squares', 0, 0, { size: 68 })),
         ];
-        return push({ zoom, fx, fy: 860 }, ...sc);
+        return push({ zoom, fx, fy: 900 }, ...sc);
       },
     });
   }
@@ -230,26 +238,29 @@ export default function (n) {
       id: 'triangles', from,
       sfx: [[tMs, 'whoosh', 0.7], [land, 'thud', 1], [land + 0.02, 'boom', 0.6], [tTri, 'stamp', 1], [tTri + 0.15, 'sparkle', 0.5], [tEvery, 'swish', 0.8], [tEvery + 0.3, 'swish', 0.6], [tFol + 0.5, 'fail', 0.35]],
       render(t, ctx) {
-        const zoom = tween(t, 0, ctx.dur, 1.05, 1.12, ease.inOut);
+        const zoom = tween(t, 0, ctx.dur, 1.08, 1.14, ease.inOut);
         const sh = shake(t, land, 16, 0.45) + shake(t, tTri, 12, 0.35);
         const boardY = t < tMs ? -400 : t < land ? tween(t, tMs, land, -400, 430, ease.in) : 430 - Math.abs(Math.sin((t - land) * 14)) * 26 * Math.max(0, 1 - (t - land) / 0.4);
         const triOn = ramp(t, tTri + 0.05, tTri + 0.25, ease.out);
         const left = t > tEvery + 0.45;                                     // the NV1 side is deserted
-        // the crowd
-        let crowd = '';
-        const N = 6;
-        for (let i = 0; i < N; i++) {
-          const t0 = tEvery + i * 0.05 + rnd(i) * 0.06, run = ramp(t, t0, t0 + 0.55, ease.inOut);
-          const x0 = 340 + i * 50 + rnd(i + 3) * 16, x1 = 660 + i * 54 + rnd(i + 9) * 16;
-          const x = lerp(x0, x1, run), moving = run > 0 && run < 1;
-          const yy = 1180 + (i % 2) * 14;
-          crowd += who(extra(i + 2), x, yy - (moving ? Math.abs(Math.sin(t * 16 + i)) * 12 : 0), 0.64, {
-            ...idle(t, i + 10), face: run > 0 ? 0.6 : (t > tMs ? 0 : -0.6), lookX: run > 0 ? 1 : (t > tMs ? 0 : -1), lookY: t > tMs && run === 0 ? -1 : 0,
-            mood: t > tTri ? 'happy' : (t > tMs ? 'surprised' : 'neutral'), stride: moving ? Math.sin(t * 16 + i * 1.3) : 0, lean: moving ? 8 : 0,
-            armL: moving ? [-90 - Math.sin(t * 16 + i) * 30, -170] : (i % 3 === 0 && t < tMs ? 'chin' : 'down'),
-            armR: moving ? [90 + Math.sin(t * 16 + i) * 30, -170] : (t > land && t < tEvery && i % 2 ? 'point' : 'down'),
+        // the crowd: two staggered rows, back row smaller; everyone first faces the NV1 screen, then runs right
+        let back = '', front = '';
+        const ROWS = [
+          { sc: 0.54, y: 1168, x0: [400, 520, 640], x1: [700, 810, 920], delay: 0.1, ids: [3, 5, 7] },
+          { sc: 0.66, y: 1270, x0: [340, 460, 580], x1: [640, 750, 860], delay: 0, ids: [2, 4, 6] },
+        ];
+        ROWS.forEach((row, ri) => row.x0.forEach((x0, k) => {
+          const i = ri * 3 + k, t0 = tEvery + row.delay + k * 0.06 + rnd(i) * 0.05, run = ramp(t, t0, t0 + 0.6, ease.inOut);
+          const x = lerp(x0, row.x1[k], run), moving = run > 0.02 && run < 0.98, ph = t * 15 + i * 1.7;
+          const fig = who(extra(row.ids[k]), x, row.y - (moving ? Math.abs(Math.sin(ph)) * 10 : 0), row.sc, {
+            ...idle(t, i + 10), face: run > 0 ? 0.8 : (t > tMs && t < tEvery ? 0 : -0.6), lookX: run > 0 ? 1 : (t > tMs && t < tEvery ? 0 : -1), lookY: t > tMs && run === 0 ? -1 : 0,
+            mood: t > tTri ? 'happy' : (t > tMs ? 'surprised' : 'neutral'), stride: moving ? Math.sin(ph) : 0, lean: moving ? 9 : 0,
+            armL: moving ? [-80 + Math.sin(ph) * 40, -180] : (k === 0 && t < tMs ? 'chin' : 'down'),
+            armR: moving ? [80 + Math.sin(ph) * 40, -200] : (t > land && t < tEvery && k === 1 ? 'point' : 'down'),
           });
-        }
+          if (ri === 0) back += fig; else front += fig;
+        }));
+        const crowd = back + front;
         const jMood = t < tMs ? 'happy' : t < tEvery ? 'surprised' : t < tFol + 0.3 ? 'worried' : 'sad';
         const posJ = { ...idle(t, 1), mood: jMood, face: t > tEvery ? 0.5 : 0.25, lookX: t > tEvery ? 1 : 0.3, lookY: t > tMs && t < tEvery ? -1 : 0,
           armL: t > tFol + 0.3 ? 'down' : 'hip', armR: t > tEvery && t < tFol + 0.3 ? 'out' : (t > tFol + 0.3 ? 'down' : 'hip'), sweat: t > tFol ? t * 1.5 : 0, tilt: t > tFol + 0.3 ? -7 : 0 };
@@ -257,6 +268,7 @@ export default function (n) {
         const tri = triOn > 0.02 ? at({ s: triOn }, ball3d({ kind: 'tri', r: 86, rot: t * 0.8, tilt: 0.42, noShadow: true })) : '';
         let planks = '';
         for (let i = 0; i < 6; i++) planks += line(-200, 1200 + i * i * 22 + i * 30, W + 200, 1200 + i * i * 22 + i * 30, { sw: 4, op: 0.25 });
+        planks += floorDressing(1160, t, { dark: '#7d7588' });
         const sc = [
           bg('#cfcbd8'),
           rect(-200, -200, W + 400, 330, { fill: '#bdb8c9', stroke: 'none' }), line(-200, 130, W + 200, 130, { sw: 6 }),
@@ -272,18 +284,18 @@ export default function (n) {
           at({ x: 540, y: 950, r: 8, s: 0.28 }, graphicsCard({ label: 'NV1' })),
           left ? at({ x: 221, y: 640 }, cobweb(112, ramp(t, tEvery + 0.45, tEvery + 0.8))) : '',
           // people
-          who(jensen, 200, 1192, 0.95, posJ),
+          who(jensen, 225, 1196, 1.02, posJ),
           crowd,
-          left ? at({ x: tween(t, tEvery + 0.45, ctx.dur + 0.1, -80, 560, ease.linear), y: 1136 - Math.abs(Math.sin(t * 7)) * 40 }, tumbleweed(58, t * 6)) : '',
+          left ? at({ x: tween(t, tEvery + 0.45, ctx.dur + 0.1, -60, 520, ease.linear), y: 1150 - Math.abs(Math.sin(t * 7)) * 40 }, tumbleweed(58, t * 6)) : '',
           // DirectX board drops from the ceiling
           at({ x: 540, y: boardY },
             line(-260, -140, -300, -700, { sw: 6 }) + line(260, -140, 300, -700, { sw: 6 }),
             rect(-410, -140, 820, 280, { fill: C.navy, r: 18 }) + rect(-396, -126, 792, 252, { stroke: '#46507a', sw: 5, r: 12 }),
-            text('DirectX', 0, -30, { size: 120, font: 'print', fill: '#fff' }), text('from Microsoft', 0, 24, { size: 42, font: 'print', fill: '#aeb6d8' }),
-            t > tTri ? at({ x: 0, y: 108, r: -4, s: lerp(1.8, 1, ramp(t, tTri, tTri + 0.1, ease.out)), op: ramp(t, tTri, tTri + 0.06) },
+            text('DirectX', 0, -40, { size: 116, font: 'print', fill: '#fff' }), text('from Microsoft', 0, 32, { size: 56, font: 'print', fill: '#c3c9e6' }),
+            t > tTri ? at({ x: 0, y: 116, r: -4, s: lerp(1.8, 1, ramp(t, tTri, tTri + 0.1, ease.out)), op: ramp(t, tTri, tTri + 0.06) },
               rect(-320, -46, 640, 92, { stroke: C.red, sw: 10, r: 12, fill: '#fbf8f0' }) + text('TRIANGLES ONLY', 0, 26, { size: 72, font: 'marker', fill: C.red })) : ''),
         ];
-        return push({ zoom, fx: 540, fy: 860, sx: sh, sy: sh * 0.6 }, ...sc);
+        return push({ zoom, fx: 540, fy: 880, sx: sh, sy: sh * 0.6 }, ...sc);
       },
     });
   }
@@ -371,11 +383,13 @@ export default function (n) {
           // desk
           path(`M-40,1080 L${W + 40},1080 L${W + 60},1150 L-60,1150 Z`, { fill: C.wood }), rect(-80, 1150, W + 160, 36, { fill: C.wood }), rect(-60, 1186, W + 120, 400, { fill: C.woodDark }),
           line(-60, 1360, W + 60, 1360, { sw: 4, op: 0.35 }),
+          ...[130, 950].map(x => rect(x - 110, 1400, 220, 140, { fill: '#7a4c30', r: 6, sw: 5 }) + rect(x - 30, 1460, 60, 14, { fill: C.grey2, r: 6, sw: 4 })),
+          rect(-200, 1586, W + 400, 600, { fill: '#9b917f', stroke: 'none' }), line(-200, 1586, W + 200, 1586), floorDressing(1586, t, { dark: '#8a806e' }),
           // pen + mug on desk
           at({ x: 600, y: 1130, r: -12 }, rect(-70, -7, 140, 14, { fill: C.navy, r: 7, sw: 5 }) + path('M70,-7 L92,0 L70,7 Z', { fill: '#e9e2cf', sw: 4 })),
           // console + gamepad
           t > tCons ? at({ x: 236, y: 1146, s: pop(t, tCons, 0.35) * 0.92 }, gameConsole({ q: pop(t, tChip, 0.35) }), at({ x: -150, y: -10, r: 8, s: 0.7 }, gamepad({}))) : '',
-          t > tChip ? at({ x: 268, y: 780 + Math.sin(t * 6) * 6, r: 8, s: pop(t, tChip + 0.06, 0.35) }, text('?', 0, 50, { size: 170, font: 'marker', fill: C.yellow, outline: INK, ow: 16 })) : '',
+          t > tChip ? at({ x: 250, y: 862 + Math.sin(t * 6) * 6, r: 8, s: pop(t, tChip + 0.06, 0.35) }, text('?', 0, 50, { size: 170, font: 'marker', fill: C.yellow, outline: INK, ow: 16 })) : '',
           contract,
           // fingers over the contract edge
           up > 0.6 ? circle(572, cY + 40, 22, { fill: jensen.skin, sw: 8 }) : '',
@@ -394,9 +408,9 @@ export default function (n) {
       id: 'doomed', from,
       sfx: [[0.0, 'scribble', 0.8], [tDoom + 0.12, 'stamp', 1], [tDoom + 0.14, 'boom', 0.7]],
       render(t, ctx) {
-        const zoom = tween(t, 0, ctx.dur, 1.0, 1.12, ease.out);
+        const zoom = tween(t, 0, ctx.dur, 1.0, 1.08, ease.out);
         const sh = shake(t, tDoom + 0.12, 16, 0.4);
-        const BX = 560, BY = 700;
+        const BX = 560, BY = 740;
         // blueprint sheet
         let grid = '';
         for (let x = -100; x < W + 100; x += 60) grid += line(x, -100, x, H + 100, { stroke: '#ffffff', sw: 2, op: 0.12 });
@@ -405,18 +419,23 @@ export default function (n) {
         const sc = [
           bg('#2a5d9c'), grid,
           // title block
-          rect(150, 320, 780, 120, { ...wl }), text('NV2  prototype', 540, 398, { size: 64, font: 'print', fill: '#eef6ff' }),
-          // chip outline around the ball
-          rect(BX - 300, BY - 300, 600, 600, { ...wl, r: 20 }),
-          ...Array.from({ length: 9 }, (_, i) => { const p = BX - 240 + i * 60; return line(p, BY - 300, p, BY - 330, wl) + line(p, BY + 300, p, BY + 330, wl) + line(BX - 300, p - BX + BY, BX - 330, p - BX + BY, wl) + line(BX + 300, p - BX + BY, BX + 330, p - BX + BY, wl); }),
-          at({ x: BX, y: BY }, ball3d({ kind: 'quad', r: 210, rot: 0.6 + t * 0.5, tilt: 0.42, lines: 'white' })),
-          text('quads', BX + 250, BY + 280, { size: 40, font: 'print', fill: '#eef6ff', anchor: 'end' }),
+          rect(170, 330, 740, 92, { ...wl, fill: '#2a5d9c' }), text('NV2  prototype', 540, 396, { size: 60, font: 'print', fill: '#eef6ff' }),
+          // chip outline around the ball (pins kept clear of the title)
+          rect(BX - 270, BY - 270, 540, 540, { ...wl, r: 20 }),
+          ...Array.from({ length: 8 }, (_, i) => { const p = BX - 210 + i * 60; return line(p, BY - 270, p, BY - 298, wl) + line(p, BY + 270, p, BY + 298, wl) + line(BX - 270, p - BX + BY, BX - 298, p - BX + BY, wl) + line(BX + 270, p - BX + BY, BX + 298, p - BX + BY, wl); }),
+          at({ x: BX, y: BY }, ball3d({ kind: 'quad', n: QN, r: 200, rot: 0.6 + t * 0.5, tilt: 0.42, lines: 'white' })),
+          text('quads', BX + 240, BY + 252, { size: 40, font: 'print', fill: '#eef6ff', anchor: 'end' }),
+          // lower sheet: dimension line + drawing title block (quiet background detail)
+          line(BX - 270, 1440, BX + 270, 1440, { ...wl, sw: 3, op: 0.5 }) + line(BX - 270, 1420, BX - 270, 1460, { ...wl, sw: 3, op: 0.5 }) + line(BX + 270, 1420, BX + 270, 1460, { ...wl, sw: 3, op: 0.5 }),
+          at({ op: 0.55 }, rect(560, 1560, 420, 220, wl) + line(560, 1630, 980, 1630, wl) + line(560, 1700, 980, 1700, wl) + line(760, 1630, 760, 1780, wl) +
+            text('DWG 002', 660, 1676, { size: 36, font: 'print', fill: '#eef6ff' }) + text('REV A', 870, 1676, { size: 36, font: 'print', fill: '#eef6ff' }) + text('3D CHIP', 770, 1608, { size: 40, font: 'print', fill: '#eef6ff' })),
+          at({ op: 0.4 }, rect(100, 1560, 360, 220, wl) + path('M140,1740 L280,1600 L420,1740 Z', { ...wl, sw: 3 }) + circle(280, 1690, 40, { ...wl, sw: 3 })),
           // red marker circle + arrow + label
-          draw(scribbleLoop(BX, BY, 250, 250, 2), ramp(t, 0.0, 0.24, ease.out), { stroke: C.red, sw: 16 }),
-          arrow(300, 1030, 352, 900, ramp(t, 0.08, 0.26, ease.out), { color: C.red, outline: false, sw: 14, bend: 30 }),
-          at({ x: 360, y: 1112, r: -4, s: pop(t, 0.06, 0.25) }, text('same design!', 0, 0, { size: 78, font: 'marker', fill: C.red, outline: '#fbf8f0', ow: 12 })),
+          draw(scribbleLoop(BX, BY, 240, 240, 2), ramp(t, 0.0, 0.24, ease.out), { stroke: C.red, sw: 16 }),
+          arrow(300, 1056, 372, 935, ramp(t, 0.08, 0.26, ease.out), { color: C.red, outline: false, sw: 14, bend: 30 }),
+          at({ x: 360, y: 1134, r: -4, s: pop(t, 0.06, 0.25) }, text('same design!', 0, 0, { size: 78, font: 'marker', fill: C.red, outline: '#fbf8f0', ow: 12 })),
           // DOOMED stamp
-          t > tDoom + 0.1 ? at({ x: 560, y: 720, s: lerp(2.3, 1, ramp(t, tDoom + 0.1, tDoom + 0.19, ease.out)), op: ramp(t, tDoom + 0.1, tDoom + 0.14) }, stamp('DOOMED', { size: 150, rot: -14 })) : '',
+          t > tDoom + 0.1 ? at({ x: 560, y: 760, s: lerp(2.3, 1, ramp(t, tDoom + 0.1, tDoom + 0.19, ease.out)), op: ramp(t, tDoom + 0.1, tDoom + 0.14) }, stamp('DOOMED', { size: 150, rot: -14 })) : '',
         ];
         // Jensen reaction inset, bottom-right corner of the action zone
         const horror = t > tDoom + 0.12;
@@ -426,7 +445,7 @@ export default function (n) {
           circle(0, 0, 150, { fill: '#e9c9a0', stroke: 'none' }),
           cdef + at({ clip: cid }, at({ x: 0, y: 400, s: 0.95 }, person(jensen, { ...idle(t, 1), legs: false, mood: horror ? 'surprised' : 'worried', mouth: horror ? 'gasp' : 'wavy', wide: horror, sweat: t * 2, armL: horror ? 'face' : 'down', armR: horror ? 'face' : 'down', lookX: -0.8, face: -0.2 }))),
           circle(0, 0, 150, { sw: 10 }));
-        return push({ zoom, fx: 560, fy: 780, sx: sh, sy: sh * 0.5 }, ...sc) + at({ x: sh * 0.5, y: 0 }, inset);
+        return push({ zoom, fx: 560, fy: 820, sx: sh, sy: sh * 0.5 }, ...sc) + at({ x: sh * 0.5, y: 0 }, inset);
       },
     });
   }
