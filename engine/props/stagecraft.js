@@ -89,15 +89,20 @@ export function clothCover({ w = 280, h = 320, color = '#b8463c' } = {}) {
 
 // A giant cartoon hand reaching in on a sleeve. Origin = centre of the palm; the sleeve runs up (-y)
 // for `len`. grip 0 (open) .. 1 (closed around something at about (0, 40)). label = lettering on the
-// cuff, labelPop = its scale (0 hidden .. 1). Call it twice with part:'back' / part:'front' to put a
+// cuff, labelPop = its scale (0 hidden .. 1), labelFont = 'marker'|'print', labelTag = draw it on a sewn-on cream tag. Call it twice with part:'back' / part:'front' to put a
 // grabbed thing between the palm and the fingers; part:'all' (default) draws everything.
-export function reachHand({ len = 1100, sleeve = C.blue, cuff = '#fbf8f0', skin = C.skin1, grip = 0, label = '', labelPop = 1, labelColor, part = 'all' } = {}) {
+export function reachHand({ len = 1100, sleeve = C.blue, cuff = '#fbf8f0', skin = C.skin1, grip = 0, label = '', labelPop = 1, labelColor, labelFont = 'marker', labelTag = false, part = 'all' } = {}) {
   const sw = 78;
   let back = '';
   back += path(`M${-sw},-118 L${-sw - 22},${-len} L${sw + 22},${-len} L${sw},-118 Z`, { fill: sleeve });
   back += path(`M${-sw + 18},-260 q30,26 70,6 M${sw - 30},-420 q-30,30 -70,8 M${-sw + 10},-600 q40,24 80,0`, { sw: 5, op: 0.35 });
   back += rect(-sw - 10, -164, 2 * sw + 20, 68, { fill: cuff, r: 18 });
-  if (label && labelPop > 0.01) back += at({ x: 0, y: -130, s: labelPop }, text(label, 0, 20, { size: 58, font: 'marker', fill: labelColor || sleeve }));
+  if (label && labelPop > 0.01) {
+    const tw = label.length * 34 + 40;
+    back += at({ x: 0, y: -130, s: labelPop, r: labelTag ? -4 : 0 },
+      (labelTag ? rect(-tw / 2, -30, tw, 60, { fill: '#fbf3dc', r: 6, sw: 5 }) + circle(-tw / 2 + 12, 0, 4, { fill: INK, stroke: 'none' }) + circle(tw / 2 - 12, 0, 4, { fill: INK, stroke: 'none' }) : '') +
+      text(label, 0, labelFont === 'print' ? 17 : 20, { size: labelFont === 'print' ? 54 : 58, font: labelFont, fill: labelColor || sleeve }));
+  }
   back += rect(-46, -104, 92, 40, { fill: skin, sw: 6 });
   // thumb (behind the palm when open)
   const tx = lerp(-104, -64, grip), ty = lerp(-4, 34, grip);

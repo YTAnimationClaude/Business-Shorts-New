@@ -171,8 +171,8 @@ export default function (n) {
         // bubbles
         const mouthX = jx + 60, mouthY = jy - 372 * js + 80;
         const b1 = pop(t, tOur - 0.06, 0.3), b2 = pop(t, tFind - 0.06, 0.3);
-        if (b1 > 0) s += at({ x: 330, y: 400, s: b1 * (1 - 0.1 * ramp(t, tFind, tFind + 0.3)) }, bubble("Our chip\nwon't work.", 0, 0, { size: 58, tx: 0, ty: 190 }));
-        if (b2 > 0) s += at({ x: 510, y: 640, s: b2 }, bubble('Find another\npartner.', 0, 0, { size: 58, tx: mouthX - 510 + 50, ty: mouthY - 640 }));
+        if (b1 > 0) s += at({ x: 250, y: 385, s: b1 }, bubble("Our chip\nwon't work.", 0, 0, { size: 56, tx: 140 - 250, ty: 655 - 385 }));
+        if (b2 > 0) s += at({ x: 340, y: 562, s: b2 }, bubble('Find another\npartner.', 0, 0, { size: 56, tx: 255 - 340, ty: 655 - 562 }));
         return zcam({ zoom, fx: 560, fy: 720 }, s);
       },
     });
@@ -234,18 +234,24 @@ export default function (n) {
         // Irimajiri close
         const ix = 590, is = 2.7, hy = 680, iy = hy + 372 * is;
         const squint = ramp(t, 0.5, 1.3);
+        const life = idle(t, 4);
         const ip = {
-          ...idle(t, 4), face: -0.1, lookX: -0.5 + 0.8 * ramp(t, 1.4, 1.9), lookY: 0.1,
-          mood: 'neutral', brow: lerp(0, 3.5, squint), mouth: t > tSaid ? 'flat' : 'flat',
-          blink: Math.max(blink(t, 4), 0.55 * squint), legs: false,
-          armL: [-104, -170], armR: [34, -284],
+          ...life, face: -0.1, lookX: lerp(-0.4, 0.8, squint), lookY: lerp(0.1, -0.9, squint),
+          mood: 'neutral', brow: lerp(0, -2, squint), mouth: squint > 0.5 ? 'smirk' : 'flat',
+          blink: Math.max(blink(t, 4), 0.25 * squint), legs: false,
+          armL: [-104, -170], armR: [40, -300],
         };
-        s += at({ x: ix, y: iy, s: is }, execChair({ top: 500 })) + at({ x: ix, y: iy, s: is }, person(irimajiri, ip));
+        // one raised brow (thinking), drawn over the rig's brow in head coordinates
+        const fx = ip.face * 22 + ip.lookX * 6, by = -6 + ip.lookY * 6 - 34, bx = 31 + fx, ang = ip.brow;
+        const raise = squint > 0.3 ? at({ y: life.bob * 0.4 }, at({ y: -288 + life.bob, r: life.tilt }, at({ y: -84 },
+          line(bx - 13, by + ang, bx + 13, by - ang, { sw: 12, stroke: irimajiri.skin }) +
+          path(`M${bx - 15},${by - 8 * squint} Q${bx},${by - 26 * squint} ${bx + 16},${by - 12 * squint}`, { sw: 6 })))) : '';
+        s += at({ x: ix, y: iy, s: is }, execChair({ top: 500 })) + at({ x: ix, y: iy, s: is }, person(irimajiri, ip) + raise);
         // glint on the glasses
         const gl = ramp(t, 1.0, 1.35, ease.linear);
         if (gl > 0 && gl < 1) s += at({ x: ix - 84 + gl * 60, y: hy - 30 }, flat('M-8,-26 L4,-26 L-4,26 L-16,26 Z', '#fff', 0.9));
         s += at({ x: 600, y: 1235 }, execDesk(900, 300));
-        s += at({ x: 300, y: 1225, s: 0.9 }, nameplate('S. IRIMAJIRI', { w: 300, size: 44 }));
+        s += at({ x: 300, y: 1200, s: 0.9 }, nameplate('S. IRIMAJIRI', { w: 300, size: 44 }));
         s += tag('Shoichiro Irimajiri\nSega', 350, 1060, ix - 160, hy + 250, pop(t, tName), { size: 64, fromY: 992, bend: 60 });
         s += thinkDots(790, 370, t, [tSaid - 0.02, tSaid + 0.18, tSaid + 0.36], ix + 150, hy - 180);
         s += vignette(0.6, 600, 700, 1150, 'silVig', 0.45);
@@ -267,7 +273,7 @@ export default function (n) {
         let s = bg('#f6c945') + rays(540, 700, 60, 1400, 22, '#f8dc7a', t * 0.8) + rays(540, 700, 60, 1400, 22, '#fbe8a8', t * 0.8 + 0.07, 0.5);
         const ix = 540, is = 2.6, hy = 720, iy = hy + 372 * is;
         s += at({ x: ix, y: iy, s: is }, person(irimajiri, { ...idle(t, 4), mood: 'happy', mouth: 'grin', eyes: 'happy', legs: false, armL: 'cheer', armR: [150, -330], blush: 1 }));
-        s += at({ x: 540, y: 1290 }, execDesk(980, 400, { depth: 40 }));
+        s += at({ x: 540, y: 1190 }, execDesk(980, 500, { depth: 40 })) + at({ x: 300, y: 1184 }, nameplate('S. IRIMAJIRI', { w: 300, size: 44 }));
         // confetti stars
         for (let i = 0; i < 9; i++) {
           const a = (i / 9) * Math.PI * 2 + 0.3, d = 260 + 220 * ramp(t, 0, 0.6, ease.out) + rnd(i) * 80;
@@ -358,9 +364,8 @@ export default function (n) {
         const zoom = tween(t, 0, ctx.dur, 1.0, 1.07, ease.linear);
         let s = rect(-200, -200, W + 400, 1400, { fill: '#c9cbb4', stroke: 'none' }) + flat(`M-200,-200 H${W + 200} V240 Q${W / 2},360 -200,240 Z`, 'rgba(0,0,0,0.08)');
         for (let x = -150; x < W + 200; x += 140) s += line(x, 250, x, 1190, { sw: 3, op: 0.12 });
-        s += at({ x: 240, y: 470, r: -3 }, rect(-160, -52, 320, 104, { fill: '#fffdf6', r: 6 }) + text('NVIDIA', 0, 28, { size: 70, font: 'marker', fill: C.greenDark }));
-        s += at({ x: 960, y: 900, s: 0.85 }, tearCalendar({ label: 'Jul', sub: '1996', w: 190, h: 210 }));
-        s += at({ x: 1000, y: 560 }, wallClock(t * 6, { r: 70 }));
+        s += at({ x: 900, y: 720, r: 3 }, rect(-110, -40, 220, 80, { fill: '#fffdf6', r: 6 }) + text('NVIDIA', 0, 20, { size: 50, font: 'marker', fill: C.greenDark }));
+        s += at({ x: 170, y: 480 }, wallClock(t * 6, { r: 70 }));
         // Jensen peeking at the hourglass
         const jp = { ...idle(t, 1), face: 0.5, lookX: 0.8, lookY: 0.4, mood: 'worried', mouth: 'wavy', sweat: t * 1.5, legs: false, armR: [140, -110], armL: [-30, -120] };
         s += at({ x: 200, y: 1380, s: 1.65 }, person(jensen, jp));
@@ -371,9 +376,9 @@ export default function (n) {
         const p = tween(t, 0, ctx.dur, 0.1, 0.38, ease.linear);
         s += at({ x: 610, y: 1196 }, ellipse(0, 0, 200, 22, { fill: C.shadow, stroke: 'none' }) + hourglass(p, t, { h: 660, w: 340 }));
         const k = pop(t, tSix, 0.35);
-        if (k > 0) s += at({ x: 560, y: 410, s: k, r: -4 }, text('6 MONTHS', 0, 0, { size: 124, font: 'marker', fill: '#fff', outline: INK, ow: 18 }));
+        if (k > 0) s += at({ x: 610, y: 390, s: k, r: -4 }, text('6 MONTHS', 0, 0, { size: 116, font: 'marker', fill: '#fff', outline: INK, ow: 18 }));
         const k2 = pop(t, tMonths + 0.1, 0.3);
-        if (k2 > 0) s += at({ x: 820, y: 505, s: k2, r: -6 }, text('to live', 0, 0, { size: 64, font: 'hand', weight: 700, fill: C.red, outline: '#fff', ow: 12 }));
+        if (k2 > 0) s += at({ x: 770, y: 492, s: k2, r: -5 }, text('to live', 0, 0, { size: 74, font: 'marker', fill: C.red, outline: '#fff', ow: 12 }));
         return zcam({ zoom, fx: 560, fy: 860 }, s);
       },
     });
@@ -385,8 +390,8 @@ export default function (n) {
     const from = n.word('L8', 'Nvidia') - 0.05, w = W_(from);
     const tCut = w('L8', 'cut'), tHalf = w('L8', 'half'), tStaff = w('L8', 'staff');
     const rows = [
-      { y: 760, s: 0.6, xs: [140, 340, 540, 740, 940] },
-      { y: 1050, s: 0.72, xs: [135, 337, 540, 743, 945] },
+      { y: 810, s: 0.66, xs: [150, 345, 540, 735, 930] },
+      { y: 1110, s: 0.78, xs: [150, 345, 540, 735, 930] },
     ];
     const gone = { 0: 2, 2: 0, 4: 4, 5: 1, 7: 5, 8: 3 };      // desk index -> order of leaving (6 of 10 go)
     const leaveT = k => lerp(tCut + 0.02, tStaff + 0.05, k / 5);
@@ -395,11 +400,10 @@ export default function (n) {
       sfx: [[tCut, 'swish', 0.6], [leaveT(0), 'thud', 0.55], [leaveT(2), 'thud', 0.5], [leaveT(4), 'thud', 0.5], [leaveT(5) + 0.05, 'thud', 0.6]],
       render(t, ctx) {
         const zoom = tween(t, 0, ctx.dur, 1.0, 1.05, ease.linear);
-        let s = rect(-200, -200, W + 400, 840, { fill: '#cfd1bd', stroke: 'none' }) + rect(-200, 630, W + 400, 1600, { fill: '#9a9585', stroke: 'none' }) + line(-200, 630, W + 200, 630);
-        for (let i = 0; i < 10; i++) s += line(-300 + i * 190, 630, -1400 + i * 420, 1920, { sw: 3, op: 0.16 });
-        s += rect(-200, 610, W + 400, 20, { fill: 'rgba(0,0,0,0.12)', stroke: 'none' });
+        let s = rect(-200, -200, W + 400, 840, { fill: '#cfd1bd', stroke: 'none' }) + rect(-200, 660, W + 400, 1600, { fill: '#9a9585', stroke: 'none' }) + line(-200, 660, W + 200, 660);
+        for (let i = 0; i < 10; i++) s += line(-300 + i * 190, 660, -1400 + i * 420, 1920, { sw: 3, op: 0.16 });
+        s += rect(-200, 640, W + 400, 20, { fill: 'rgba(0,0,0,0.12)', stroke: 'none' });
         s += at({ x: 250, y: 400, r: -2 }, rect(-180, -62, 360, 124, { fill: '#fffdf6', r: 6 }) + text('NVIDIA', 0, 34, { size: 82, font: 'marker', fill: C.greenDark }) + circle(-160, -50, 8, { fill: C.red, sw: 3 }) + circle(160, -50, 8, { fill: C.red, sw: 3 }));
-        s += at({ x: 1010, y: 640 }, plant({ h: 300 }));
         let idx = 0;
         rows.forEach((r) => {
           r.xs.forEach((x, ci) => {
@@ -423,10 +427,10 @@ export default function (n) {
         // counter
         const cnt = Math.round(tween(t, tCut, tStaff + 0.2, 100, 40, ease.inOut));
         const ck = pop(t, 0.0, 0.25);
-        s += at({ x: 735, y: 420, s: ck, r: 2 }, rect(-215, -118, 430, 236, { fill: '#fffdf6', r: 18 }) +
-          text('about', -100, -56, { size: 50, font: 'hand', weight: 700, fill: C.grey5 }) +
-          text(String(cnt), 20, 74, { size: 150, font: 'marker', fill: cnt < 100 ? C.red : INK, anchor: 'end' }) + text('people', 120, 54, { size: 60, font: 'print' }) +
-          (t > tHalf ? at({ x: 120, y: -54, s: pop(t, tHalf, 0.3), r: -8 }, text('-60%', 0, 0, { size: 56, font: 'marker', fill: C.red })) : ''));
+        s += at({ x: 720, y: 410, s: ck, r: 2 }, rect(-265, -105, 530, 210, { fill: '#fffdf6', r: 18 }) +
+          text('about', -150, -50, { size: 50, font: 'hand', weight: 700, fill: C.grey5 }) +
+          text(String(cnt), 60, 74, { size: 140, font: 'marker', fill: cnt < 100 ? C.red : INK, anchor: 'end' }) + text('people', 80, 64, { size: 58, font: 'print', anchor: 'start' }) +
+          (t > tHalf ? at({ x: 165, y: -44, s: pop(t, tHalf, 0.3), r: -8 }, text('-60%', 0, 0, { size: 56, font: 'marker', fill: C.red })) : ''));
         return zcam({ zoom, fx: 540, fy: 820, dx: shake(t, leaveT(0), 4, 0.2) + shake(t, leaveT(5), 5, 0.25) }, s);
       },
     });

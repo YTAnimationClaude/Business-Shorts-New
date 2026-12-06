@@ -47,9 +47,11 @@ function arrow(x1, y1, x2, y2, k, o = {}) {
 }
 // white hand-lettered label with ink outline
 const label = (str, x, y, o = {}) => text(str, x, y, { size: o.size || 58, font: o.font || 'hand', weight: 700, fill: o.fill || '#fff', outline: INK, ow: o.ow || 12, rot: o.rot || 0, anchor: o.anchor });
-// name tag with a short up-arrow, origin = text baseline centre
-function nameTagUp(str, s) {
-  return at({ s }, arrow(0, -58, 0, -128, 1, { bend: 0, sw: 7 }) + label(str, 0, 0, { size: 56 }));
+// small white name card with a pointer underneath. Origin = tip of the pointer (put it just above the head)
+function nameCard(str, { size = 58, color = '#fffdf6' } = {}) {
+  const w = str.length * size * 0.5 + 50, h = size * 1.22, y0 = -h - 22;
+  return path(`M-16,${-24} L0,0 L16,${-24} Z`, { fill: color, sw: 6 }) + rect(-w / 2, y0, w, h, { fill: color, r: 14, sw: 6 }) +
+    line(-12, -24, 12, -24, { stroke: color, sw: 8 }) + text(str, 0, y0 + h * 0.74, { size, font: 'print', fill: INK });
 }
 // yellow year sticker. Origin = centre
 function yearTag(str) {
@@ -99,13 +101,13 @@ export default function (n) {
   {
     const from = n.start('L2') - 0.1, w = (word, nth) => n.word('L2', word, nth) - from;
     const tY = w('1993'), tThree = w('three'), tEng = w('engineers'), tPlan = w('planned'), tNv = w('Nvidia'), tDen = w('Denny'), tBooth = w('booth');
-    const S = 1.2, OY = 1063, EDGE = 960;
+    const S = 1.2, OY = 1063, EDGE = 960, DY = 30;   // DY: the whole table group sits 30 px lower
     const L = (x0, sx, sy) => [(sx - x0) / S, (sy - OY) / S];             // screen point -> local hand position
     shots.push({
       id: 'diner', from,
       sfx: [[tY, 'pop', 0.9], [0.45, 'scribble', 0.5], [tThree, 'pop', 0.7], [tThree + 0.22, 'pop', 0.7], [tThree + 0.44, 'pop', 0.7], [tPlan + 0.2, 'scribble', 0.45], [tDen, 'ding', 0.8]],
       render(t, ctx) {
-        const zoom = tween(t, 0, ctx.dur, 1.0, 1.07, ease.inOut);
+        const zoom = tween(t, 0, ctx.dur, 1.0, 1.05, ease.inOut);
         const sk = ramp(t, 0.3, tDen + 0.2, ease.linear);                  // napkin sketch progress
         const neon = flick(t, tDen);
         const drawing = t > 0.3 && t < tDen + 0.2;
@@ -127,15 +129,16 @@ export default function (n) {
           bg('#f0e2c2'),
           // ceiling band + menu board + trim
           rect(-200, -200, W + 400, 380, { fill: '#e3d0a8', stroke: 'none' }),
-          rect(150, 40, 780, 110, { fill: '#2e2c36', r: 10 }) + text('COFFEE 25c   PIE 99c   PANCAKES', 540, 110, { size: 42, fill: '#f6ecd0', ls: 2 }),
+          rect(150, 40, 780, 110, { fill: '#2e2c36', r: 10 }) + text('COFFEE 25\u00a2   PIE 99\u00a2   PANCAKES', 540, 110, { size: 42, fill: '#f6ecd0', ls: 2 }),
           rect(-200, 168, W + 400, 22, { fill: '#c7c9cf' }),
           // window with night street, blinds
           at({ x: 540, y: 560 }, dinerWindow(940, 600, { t: t + 2, blinds: 0.14 })),
           // neon sign glow on the wall and sign
-          neon > 0 ? ellipse(600, 400, 330, 150, { fill: '#ff5d73', stroke: 'none', op: 0.1 * neon }) : '',
-          at({ x: 600, y: 396 }, neonSign("Denny's", { w: 400, h: 132, on: neon, size: 100, chain: 140 })),
+          neon > 0 ? ellipse(530, 356, 320, 140, { fill: '#ff5d73', stroke: 'none', op: 0.1 * neon }) : '',
+          at({ x: 530, y: 352 }, neonSign("Denny's", { w: 360, h: 112, on: neon, size: 88, chain: 80 })),
           // pendant lamps
           at({ x: 170, y: 250 }, pendantLamp({ w: 120, cord: 400 })), at({ x: 975, y: 250 }, pendantLamp({ w: 120, cord: 400 })),
+          at({ y: DY },
           // booth back
           at({ x: 540, y: 1000 }, boothBack(1120, 300)),
           // seat front + floor under the table
@@ -149,14 +152,14 @@ export default function (n) {
           at({ x: 556, y: 1030, sy: 0.6, sx: 1.08, r: -2 }, napkinSketch({ w: 330, h: 210, p: sk })),
           cdef + at({ clip: cid }, founders),                                            // hands resting on the table
           at({ x: 300, y: 1122, s: 0.8 }, mug({ color: '#fbf8f0', steam: t })), at({ x: 712, y: 1126, s: 0.8 }, mug({ color: '#f3c9b0', steam: t + 1 })),
-          at({ x: 880, y: 1090 }, breakfastPlate({ w: 230 })),
-          // name tags
-          ...[['Jensen', 540, tThree], ['Chris', 275, tThree + 0.22], ['Curtis', 805, tThree + 0.44]].map(([nm, x, t0]) =>
-            at({ x, y: 880, s: pop(t, t0, 0.3) }, nameTagUp(nm, 1))),
+          at({ x: 880, y: 1090 }, breakfastPlate({ w: 230 }))),
+          // name cards above the heads
+          ...[['Jensen', 540, 500, tThree], ['Chris', 275, 502, tThree + 0.22], ['Curtis', 815, 484, tThree + 0.44]].map(([nm, x, y, t0]) =>
+            at({ x, y, s: pop(t, t0, 0.3) }, nameCard(nm, { size: 56 }))),
           // 1993 sticker
-          at({ x: 225, y: 420, r: -8, s: pop(t, tY, 0.35) }, yearTag('1993')),
+          at({ x: 188, y: 352, r: -6, s: pop(t, tY, 0.35) * 0.8 }, yearTag('1993')),
         ];
-        return push({ zoom, fx: 540, fy: 800 }, ...sc);
+        return push({ zoom, fx: 540, fy: 560 }, ...sc);
       },
     });
   }

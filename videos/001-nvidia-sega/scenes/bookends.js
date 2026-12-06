@@ -23,8 +23,9 @@ const fitText = (str, x, y, len, size, o = {}) =>
 //    (no captions), so the loop shot can iris back into drawHookTop(0).
 // ============================================================================================
 const T_SLAM = 0.1;
-const GROUPS = [['$5', 142], [',000', 172], [',000', 172], [',000', 172], [',000', 172]];
-const NUM_X = 515, NUM_Y = 1020;
+// the hookTop camera centres world x 500 at screen x 540, so world x 440 is screen centre-left (480)
+const GROUPS = [['$5', 124], [',000', 154], [',000', 154], [',000', 154], [',000', 154]];
+const NUM_X = 440, NUM_Y = 1020;
 export function drawHookTop(t, { groupTimes = [0.38, 0.5, 0.62, 0.74] } = {}) {
   const z = tween(t, 0, 2.2, 1, 1.05, ease.linear), sk = shake(t, T_SLAM, 18, 0.45);
   const PX = 500, PEAK = 905, MB = 2005, MH = MB - PEAK;
@@ -60,30 +61,35 @@ export function drawHookTop(t, { groupTimes = [0.38, 0.5, 0.62, 0.74] } = {}) {
     const y = y0 + t * 80, x = x0 + Math.sin(t * 2 + i) * 30;
     s += at({ x, y, r: Math.sin(t * 3 + i) * 35 + i * 40 }, bill({ w: 120, h: 58, flip: Math.cos(t * 5 + i * 1.7), color: [MONEY.bill, MONEY.bill3][i % 2] }));
   }
-  // the number: banner unrolls on the slam, "$5" slams, zeros pop group by group
-  const bw = ramp(t, T_SLAM - 0.04, T_SLAM + 0.1, ease.out);
-  let num = '';
-  if (bw > 0) {
-    num += at({ x: NUM_X, y: NUM_Y, sx: bw, r: -3 },
-      poly([[-420, -40], [-496, -60], [-468, 6], [-496, 66], [-420, 56]], { fill: '#123a24' }) + poly([[420, -40], [496, -60], [468, 6], [496, 66], [420, 56]], { fill: '#123a24' }) +
-      rect(-450, -84, 900, 164, { fill: '#1b4d30', r: 22 }) + rect(-434, -70, 868, 136, { stroke: C.yellow, sw: 4, r: 16, op: 0.55 }));
-    const total = GROUPS.reduce((a, g) => a + g[1], 0);
-    let x = NUM_X - total / 2;
-    GROUPS.forEach(([str, wd], i) => {
-      const cx = x + wd / 2; x += wd;
-      let sc;
-      if (i === 0) sc = t < T_SLAM - 0.06 ? 0 : keys(t, [[T_SLAM - 0.06, 2.6], [T_SLAM + 0.04, 1, ease.in], [T_SLAM + 0.12, 1.08], [T_SLAM + 0.22, 1]]);
-      else sc = pop(t, groupTimes[i - 1], 0.22);
-      if (sc <= 0.01) return;
-      const y = NUM_Y + (i === 0 ? 0 : (1 - clamp(sc)) * -30) - (cx - NUM_X) * Math.tan(3 * Math.PI / 180);
-      num += at({ x: cx, y: y + 36, s: sc, r: -3 },
-        fitText(str, 4, 9, wd - 6, 104, { fill: INK, outline: INK, ow: 20 }) +
-        fitText(str, 0, 0, wd - 6, 104, { fill: '#ffd84a', outline: INK, ow: 15 }));
-    });
-    // glint across the number once complete
-    const g = ramp(t, 0.95, 1.5, ease.inOut);
-    if (g > 0 && g < 1) num += at({ x: lerp(120, 900, g), y: NUM_Y - 20, r: g * 90 }, sparkle(lerp(20, 44, Math.sin(g * Math.PI))));
-  }
+  // the number: complete from frame 0 (poster). "$5" slams as a pulse with the flag, then each ",000"
+  // group punches (scale pulse + glint + coins) one at a time while "five-trillion-dollar" is said.
+  let num = at({ x: NUM_X, y: NUM_Y, r: -3 },
+    poly([[-372, -40], [-446, -60], [-418, 6], [-446, 66], [-372, 56]], { fill: '#123a24' }) + poly([[372, -40], [446, -60], [418, 6], [446, 66], [372, 56]], { fill: '#123a24' }) +
+    rect(-400, -84, 800, 164, { fill: '#1b4d30', r: 22 }) + rect(-384, -70, 768, 136, { stroke: C.yellow, sw: 4, r: 16, op: 0.55 }));
+  const total = GROUPS.reduce((a, g) => a + g[1], 0);
+  let x = NUM_X - total / 2;
+  const pulse = (t0, d = 0.3) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.PI * (t - t0) / d) * (1 - (t - t0) / d * 0.4));
+  GROUPS.forEach(([str, wd], i) => {
+    const cx = x + wd / 2; x += wd;
+    const sc = i === 0 ? keys(t, [[T_SLAM - 0.06, 1], [T_SLAM, 1.4, ease.out], [T_SLAM + 0.12, 0.94], [T_SLAM + 0.22, 1.05], [T_SLAM + 0.32, 1]]) : 1 + 0.32 * pulse(groupTimes[i - 1], 0.26);
+    const y = NUM_Y - (cx - NUM_X) * Math.tan(3 * Math.PI / 180);
+    const hot = i === 0 ? 0 : pulse(groupTimes[i - 1], 0.26);
+    num += at({ x: cx, y: y + 36, s: sc, r: -3 },
+      fitText(str, 4, 9, wd - 6, 98, { fill: INK, outline: INK, ow: 19 }) +
+      fitText(str, 0, 0, wd - 6, 98, { fill: hot > 0.3 ? '#fff3b0' : '#ffd84a', outline: INK, ow: 14 }));
+    if (i > 0) {
+      const g0 = groupTimes[i - 1], dg = t - g0;
+      const v = popInOut(t, g0, g0 + 0.4, 0.12);
+      if (v > 0) num += at({ x: cx + wd * 0.3, y: y - 52, s: v, r: dg * 160 }, sparkle(26));
+      if (dg > 0 && dg < 0.7) for (let k = 0; k < 3; k++) {
+        const vx = (k - 1) * 160 + (rnd(i * 7 + k) - 0.5) * 80, vy = -520 - rnd(i * 3 + k) * 260;
+        num += at({ x: cx + vx * dg, y: y - 40 + vy * dg + 1500 * dg * dg }, coin({ r: 20, spin: Math.cos(dg * 16 + k) }));
+      }
+    }
+  });
+  // glint across the number once complete
+  const g = ramp(t, 1.2, 1.7, ease.inOut);
+  if (g > 0 && g < 1) num += at({ x: lerp(NUM_X - 340, NUM_X + 340, g), y: NUM_Y - 20, r: g * 90 }, sparkle(lerp(20, 44, Math.sin(g * Math.PI))));
   s += num;
   // glints on the summit after "company"
   for (const [gx, gy, t0] of [[PX - 175, PEAK - 70, 1.05], [PX + 240, PEAK - 20, 1.2], [poleX, PEAK - 560, 1.35]]) {
@@ -103,9 +109,13 @@ export function drawCliff(t, { tGrab = 0.28, tSega = 1.26, camera = true, rain =
   const LX = 405, LY = 600;                         // ledge corner where Jensen grips
   const S = 1.4, broke = tGrab + 0.14;
   const lift = tween(t, tGrab + 0.08, tGrab + 1.6, 0, -45, ease.out);
-  const sway = t < broke ? Math.sin(t * 2.4) * 5 : Math.sin((t - broke) * 4.2) * 16 * Math.exp(-(t - broke) * 1.2);
-  const JX = LX + 90 * S + sway, JY = LY + 462 * S + lift;
-  const RH = [150, -440], hand = [JX + RH[0] * S, JY + RH[1] * S], HS = 1.35;
+  // arms stretched over his head: he hangs from the ledge by the left hand, the right reaches up
+  const LH = [-70, -585], RH = [110, -585];
+  const JX = LX - LH[0] * S, JY = LY - LH[1] * S + lift;
+  const hand = [JX + RH[0] * S, JY + RH[1] * S], HS = 1.35;
+  // pendulum swing: about the ledge grip before the grab, about the rescuer's grip after it
+  const grabbedNow = t >= tGrab;
+  const pivot = grabbedNow ? hand : [LX, LY], swing = grabbedNow ? 6 * Math.sin((t - tGrab) * 3.4 + 0.6) * Math.exp(-(t - tGrab) * 0.7) : 2.5 * Math.sin(t * 2.6);
   let s = bg('#283052');
   // sky, clouds, lightning
   s += cloudBlob(160 + t * 12, 150, 1.6, '#3a4368') + cloudBlob(820 - t * 10, 230, 1.9, '#3f4972') + cloudBlob(520 + t * 6, 90, 1.4, '#353d60');
@@ -113,7 +123,7 @@ export function drawCliff(t, { tGrab = 0.28, tSega = 1.26, camera = true, rain =
   const flash = t > tGrab - 0.02 ? Math.max(0, 1 - (t - tGrab + 0.02) / 0.22) : 0;
   if (flash > 0) s += path('M930,140 L880,330 L940,320 L860,560 L900,550 L830,760', { stroke: '#fff7c0', sw: 12, op: flash }) + path('M930,140 L880,330 L940,320 L860,560 L900,550 L830,760', { stroke: '#fffdf0', sw: 5, op: flash });
   // far cliffs and the abyss
-  s += poly([[640, 1920], [700, 1180], [790, 1090], [870, 1150], [950, 980], [1100, 1040], [1100, 1920]], { fill: '#1f2542', sw: 6 });
+  s += poly([[680, 1920], [740, 1420], [820, 1360], [890, 1400], [960, 1300], [1100, 1340], [1100, 1920]], { fill: '#1f2542', sw: 6 });
   s += rect(-100, 1420, W + 200, 600, { fill: '#151a2e', stroke: 'none' });
   for (let i = 0; i < 18; i++) { const x = 380 + i * 42 + rnd(i) * 20, y = 1450 + rnd(i + 9) * 40, h = 30 + rnd(i + 4) * 26; s += poly([[x - h * 0.35, y], [x, y - h], [x + h * 0.35, y]], { fill: '#232a48', stroke: 'none' }); }
   s += ellipse(760, 1430, 420, 40, { fill: '#2d3556', stroke: 'none', op: 0.6 }) + ellipse(300, 1600, 520, 50, { fill: '#2d3556', stroke: 'none', op: 0.4 });
@@ -143,7 +153,7 @@ export function drawCliff(t, { tGrab = 0.28, tSega = 1.26, camera = true, rain =
   const dirUp = rot(0, -1, HR), dist = tween(t, 0, tGrab, 1100, 0, ease.out);
   const palm = [palmEnd[0] + dirUp[0] * dist, palmEnd[1] + dirUp[1] * dist];
   const grip = ramp(t, tGrab - 0.05, tGrab + 0.05), labelPop = pop(t, tSega, 0.3);
-  const handO = { sleeve: '#3f6fd1', grip, label: 'SEGA', labelPop, labelColor: '#21409a', len: 1300 };
+  const handO = { sleeve: '#3f6fd1', cuff: '#2f57b0', grip, label: 'SEGA', labelPop, labelColor: INK, labelFont: 'print', labelTag: true, len: 1300 };
   // speed lines along the sleeve
   const sl = 1 - ramp(t, tGrab, tGrab + 0.16);
   if (t > 0.02 && sl > 0) for (const k of [-110, 0, 110]) {
@@ -153,16 +163,18 @@ export function drawCliff(t, { tGrab = 0.28, tSega = 1.26, camera = true, rain =
   s += at({ x: palm[0], y: palm[1], r: HR, s: HS }, reachHand({ ...handO, part: 'back' }));
   // Jensen
   const grabbed = t >= tGrab, relief = t >= tSega + 0.08;
-  const armL = t < broke ? [-90, -462] : [-150 + wob(t, 4, 1) * 25, -330 + wob(t, 5, 2) * 40];
+  const armL = t < broke ? LH : [-150 + wob(t, 4, 1) * 25, -330 + wob(t, 5, 2) * 40];
   const armR = grabbed ? RH : [RH[0] + wob(t, 3, 2) * 12, RH[1] + wob(t, 4, 3) * 10];
   // kicking-feet motion marks
-  for (const [dx, k] of [[-95, 0], [95, 1]]) { const v = 0.5 + 0.5 * Math.sin(t * 6 + k * 2); s += path(`M${JX + dx * S},${JY - 40 + k * 10} q${dx > 0 ? 16 : -16},20 0,44`, { stroke: '#cfd6f2', sw: 5, op: 0.55 * v }); }
-  s += at({ x: JX, y: JY, s: S }, person(jensen, {
-    ...idle(t, 2), shadow: false, stride: wob(t, 3.2, 1) * (grabbed ? 0.6 : 1),
+  let jen = '';
+  for (const [dx, k] of [[-95, 0], [95, 1]]) { const v = 0.5 + 0.5 * Math.sin(t * 6 + k * 2); jen += path(`M${JX + dx * S},${JY - 40 + k * 10} q${dx > 0 ? 16 : -16},20 0,44`, { stroke: '#cfd6f2', sw: 5, op: 0.6 * v }); }
+  jen += at({ x: JX, y: JY, s: S }, person(jensen, {
+    ...idle(t, 2), shadow: false, stride: wob(t, 5.5, 1) * (grabbed ? 1.0 : 1.5),
     mood: relief ? 'surprised' : 'worried', mouth: relief ? 'smile' : grabbed ? 'o' : 'gasp', wide: !relief,
     browLift: relief ? 16 : undefined, face: 0.35, lookX: 0.5, lookY: -1, sweat: relief ? 0 : (t * 1.6) % 1 + 0.01, blush: relief,
     armL, armR,
   }));
+  s += at({ x: pivot[0], y: pivot[1], r: swing }, at({ x: -pivot[0], y: -pivot[1] }, jen));
   s += at({ x: palm[0], y: palm[1], r: HR, s: HS }, reachHand({ ...handO, part: 'front' }));
   // impact lines at the grab and sparkles on SEGA
   const im = popInOut(t, tGrab, tGrab + 0.35, 0.08);
@@ -181,10 +193,10 @@ export function drawCliff(t, { tGrab = 0.28, tSega = 1.26, camera = true, rain =
 // ============================================================================================
 // 5/6. MOTTO STAGE: decades later, jensenNow on a keynote stage. Shared by motto and loop.
 // ============================================================================================
-const QUOTE = ['We are 30 days', 'from going out', 'of business.'];
+const QUOTE = ['Our company is', '30 days from', 'going out of', 'business.'];   // "30 days" opens line 2
 const QUOTE_LEN = QUOTE.join(' ').length;
-const SCR = { x: 470, y: 515, w: 790, h: 430 };
-const JN = { x: 790, y: 1150, s: 1.32 }, QS = 96, QCW = 0.394 * QS;   // quote size and average glyph width
+const SCR = { x: 470, y: 520, w: 790, h: 470 };
+const JN = { x: 790, y: 1150, s: 1.32 }, QS = 88, QCW = 0.394 * QS, QY0 = -SCR.h / 2 + 132, QLH = 90;   // quote size and average glyph width
 function stageWorld(t, st) {
   let s = bg('#1d2238');
   // back wall panels
@@ -207,15 +219,15 @@ function stageWorld(t, st) {
   let rem = st.chars;
   QUOTE.forEach((l, i) => {
     const vis = l.slice(0, Math.max(0, rem)); rem -= l.length + 1;
-    const y = -SCR.h / 2 + 150 + i * 98;
+    const y = QY0 + i * QLH;
     if (vis) scr += text(vis, x0, y, { size: QS, font: 'print', fill: '#fbf8f0', anchor: 'start' });
-    if (st.caret && ((rem < 0 && rem > -l.length - 2) || (i === 2 && rem >= 0)) && Math.floor(st.t * 3) % 2 === 0) {
+    if (st.caret && ((rem < 0 && rem > -l.length - 2) || (i === QUOTE.length - 1 && rem >= 0)) && Math.floor(st.t * 3) % 2 === 0) {
       const cw = vis.length * QCW;
       scr += rect(x0 + cw + 8, y - 70, 9, 82, { fill: '#fbf8f0', stroke: 'none' });
     }
   });
   if (st.circle > 0) {
-    const cx = x0 + 7 * QCW + 3.5 * QCW, cy = -SCR.h / 2 + 150 - QS * 0.3, rx = 3.5 * QCW + 12, ry = QS * 0.58;
+    const cx = x0 + 3.5 * QCW, cy = QY0 + QLH - QS * 0.3, rx = 3.5 * QCW + 18, ry = QS * 0.56;
     let d = '';
     for (let k = 0; k <= 40; k++) { const a = -2.4 + (k / 40) * Math.PI * 2.15, rr = 1 + k * 0.004; d += (k ? ' L' : 'M') + (cx + Math.cos(a) * rx * rr).toFixed(1) + ',' + (cy + Math.sin(a) * ry * rr - k * 0.3).toFixed(1); }
     scr += path(d, { stroke: '#ff5a4a', sw: 9, extra: `pathLength="1" stroke-dasharray="${st.circle.toFixed(3)} 1"` });
@@ -230,7 +242,7 @@ function stageWorld(t, st) {
     rect(-96, -262, 192, 34, { fill: '#3d3850', r: 6 }) + path('M-20,-120 L20,-120', { sw: 5, op: 0.4 }) +
     path('M-64,-262 L-50,-330 L50,-330 L64,-262 Z', { fill: '#9aa3b8' }) + path('M-40,-275 L-32,-318 L32,-318 L40,-275 Z', { fill: '#cfe0ff', sw: 4, op: 0.9 }));
   // Jensen
-  s += at({ x: JN.x, y: JN.y, s: JN.s }, person(jensenNow, st.pose));
+  s += at({ x: JN.x, y: JN.y, s: JN.s }, person(st.cfg || jensenNow, st.pose));
   // audience heads from behind
   for (let i = 0; i < 5; i++) {
     const g = st.glance || 0, dir = i % 2 ? -1 : 1;
@@ -273,7 +285,7 @@ export default function (n) {
   // ---------- 1. hookTop ----------
   const w0 = L(0), tFive = w0('L1', 'five'), tComp = w0('L1', 'company');
   const span = n.wordEnd('L1', 'five') - tFive;
-  const groupTimes = [0, 1, 2, 3].map(i => tFive + span * (0.05 + i * 0.2));
+  const groupTimes = [0, 1, 2, 3].map(i => tFive + span * (0.08 + i * 0.22));
   const hookTop = {
     id: 'hookTop', from: 0,
     sfx: [[T_SLAM - 0.04, 'boom', 1], [T_SLAM, 'thud', 0.8], ...groupTimes.map((g, i) => [g, 'pop', 0.45 + i * 0.1]), [tComp, 'sparkle', 0.6]],
@@ -345,7 +357,7 @@ export default function (n) {
 
   // ---------- 4. million ----------
   const w4 = L(fromMil), tMil = w4('L9', 'million'), tFour = w4('L9', 'four');
-  const catches = [0.16, 0.3, 0.44];
+  const catches = [0.2, 0.42];
   const million = {
     id: 'million', from: fromMil,
     sfx: [[0.02, 'whoosh', 0.6], [tMil, 'cash', 1], [tMil + 0.02, 'cheer', 0.9], [tMil + 0.04, 'pop', 0.5], [tFour, 'pop', 0.8]],
@@ -355,7 +367,7 @@ export default function (n) {
       for (let i = 0; i < 12; i++) s += rect(-40 + i * 100, -100, 50, 1160, { fill: 'rgba(200,140,40,0.12)', stroke: 'none' });
       s += rect(-100, -100, W + 200, 290, { fill: '#e0a94e', stroke: 'none' }) + line(-100, 190, W + 100, 190, { sw: 6 });
       for (const x of [140, 540, 940]) s += at({ x, y: 190 }, rect(-60, 0, 120, 20, { fill: '#fff7d8', sw: 5 }));
-      if (t >= tMil) s += rays(470, 390, 140, 900, 18, '#fff3c0', t * 0.5, 0.55);
+      if (t >= tMil) s += rays(470, 440, 140, 900, 18, '#fff3c0', t * 0.5, 0.55);
       // 'NEW! 3D' poster
       s += at({ x: 960, y: 560, r: 4 }, rect(-80, -50, 160, 100, { fill: '#e8f6ff', r: 10 }) + text('NEW!', 0, -2, { size: 40, font: 'marker', fill: C.red }) + text('3D', 0, 38, { size: 36, font: 'marker', fill: C.blue }));
       // shelves with boxes
@@ -365,39 +377,35 @@ export default function (n) {
         s += rect(40, y, 460, 22, { fill: '#a96f3e' });
         for (let c = 0; c < 4; c++) slots.push([102 + c * 108, y, r * 4 + c]);
       }
-      const flying = [5, 2, 9];
+      const flying = [2, 7];
       for (const [x, y, k] of slots) {
         const fi = flying.indexOf(k);
         if (fi >= 0 && t > catches[fi] - 0.36) continue;
-        if (k === 7 && t > tMil + 0.2) continue;
         s += at({ x, y, s: 0.38 }, chipBox({ w: 220, h: 270 }));
       }
       // register on a little counter
       s += rect(520, 930, 170, 130, { fill: '#9a5b34' }) + rect(510, 916, 190, 22, { fill: '#c98c55' });
       s += at({ x: 605, y: 918, s: 0.55 }, cashRegister({ drawer: ramp(t, tMil, tMil + 0.12, ease.back), display: t < tMil ? '$...' : '$$$' }));
       // customers catching boxes
-      const custs = [[680, 2], [825, 4], [970, 6]];
+      const custs = [[720, 2], [930, 6]];
       custs.forEach(([x, i], k) => {
         const got = t > catches[k];
-        const hp = [-128, -330], CS = 0.95, CY = 1075;
+        const hp = [-130, -400], CS = 0.95, CY = 1075;
         const hx = x + CS * hp[0], hy = CY + CS * hp[1];
         s += at({ x, y: CY, s: CS }, person(extra(i), {
           ...idle(t, i), mood: got ? 'happy' : 'surprised', mouth: got ? 'grin' : 'o', face: -0.5, lookY: got ? 0 : -1, lookX: -1,
-          armL: got ? hp : [-140, -430], armR: got ? 'cheer' : 'up',
-          holdL: got ? at({ x: 10, y: 10, s: 0.42 }, chipBox({ w: 220, h: 270 })) : '',
+          armL: got ? [-34, -214] : [-140, -430], armR: got ? [40, -206] : 'up',
+          holdL: got ? at({ x: 36, y: 46, s: 0.42 }, chipBox({ w: 220, h: 270 })) : '',
         }));
         // the box in flight from its slot to the hand
         const [sx0, sy0] = slots.find(sl => sl[2] === flying[k]);
         const f = ramp(t, catches[k] - 0.36, catches[k], ease.linear);
         if (f > 0 && f < 1) s += at({ x: lerp(sx0, hx, f), y: lerp(sy0 - 60, hy - 50, f) - Math.sin(f * Math.PI) * 220, s: 0.4, r: f * 360 }, at({ y: 135 }, chipBox({ w: 220, h: 270 })));
       });
-      // one more box flies at the camera after the payoff
-      const fz = ramp(t, tMil + 0.2, tMil + 0.9, ease.in);
-      if (fz > 0 && fz < 1) s += at({ x: lerp(326, 140, fz), y: lerp(840, 1500, fz), s: lerp(0.38, 2.2, fz), r: fz * -200 }, at({ y: 135 }, chipBox({ w: 220, h: 270 })));
       // the tally board
       const cnt = Math.round(1e6 * ramp(t, 0, tMil, ease.outQuad));
       const hit = t >= tMil;
-      s += at({ x: 470, y: 390, s: hit ? 1 + 0.12 * (1 - ramp(t, tMil, tMil + 0.25, ease.out)) : 1 }, tallyBoard({ value: cnt, roll: hit ? 0 : t }));
+      s += at({ x: 470, y: 440, s: hit ? 1 + 0.12 * (1 - ramp(t, tMil, tMil + 0.25, ease.out)) : 1 }, tallyBoard({ value: cnt, roll: hit ? 0 : t }));
       // founders in front, cheering on "million"
       const jump = (k) => hit ? -Math.abs(Math.sin((t - tMil) * 9 + k)) * 34 * Math.max(0.3, 1 - (t - tMil) * 0.6) : 0;
       const fp = (k, extraPose) => ({ ...idle(t, k), legs: false, mood: hit ? 'happy' : 'surprised', mouth: hit ? 'grin' : 'o', lookY: hit ? 0 : -1, ...extraPose });
@@ -405,11 +413,11 @@ export default function (n) {
       s += at({ x: 765, y: 1550 + jump(1.3), s: 1.38 }, person(curtis, fp(2, { face: -0.3, armL: hit ? 'cheer' : 'face', armR: hit ? 'wave' : 'down' })));
       s += at({ x: 470, y: 1530 + jump(0.6), s: 1.48 }, person(jensen, fp(3, { eyes: hit ? 'happy' : undefined, armL: hit ? 'cheer' : 'chin', armR: hit ? 'cheer' : 'down' })));
       // confetti, ka-ching, 4 MONTHS
-      if (hit) s += at({ x: 250, y: 500 }, confettiBurst(t - tMil, { n: 34, seed: 3 })) + at({ x: 700, y: 500 }, confettiBurst(t - tMil, { n: 34, seed: 8 })) + confettiRain(t, { n: 20, h: 1300 });
+      if (hit) s += at({ x: 250, y: 550 }, confettiBurst(t - tMil, { n: 34, seed: 3 })) + at({ x: 700, y: 550 }, confettiBurst(t - tMil, { n: 34, seed: 8 })) + confettiRain(t, { n: 20, h: 1300 });
       const kc = popInOut(t, tMil, tFour + 0.05, 0.25);
-      if (kc > 0) s += at({ x: 600, y: 650, s: kc, r: -8 }, text('KA-CHING!', 0, 0, { size: 76, font: 'marker', fill: C.yellow, outline: INK, ow: 14 }));
+      if (kc > 0) s += at({ x: 640, y: 680, s: kc, r: -8 }, text('KA-CHING!', 0, 0, { size: 76, font: 'marker', fill: C.yellow, outline: INK, ow: 14 }));
       const tg = pop(t, tFour, 0.3);
-      if (tg > 0) s += at({ x: 290, y: 548, s: tg }, labelTag('IN 4 MONTHS', { size: 52, fill: C.green, rot: -5 }));
+      if (tg > 0) s += at({ x: 290, y: 625, s: tg }, labelTag('IN 4 MONTHS', { size: 52, fill: C.green, rot: -5 }));
       return cam(push(z, 480, 760, { dx: sk * 0.5, dy: sk }), s);
     },
   };
@@ -418,15 +426,17 @@ export default function (n) {
   const w5 = L(fromMotto), tDec = w5('L10', 'decades'), tMeet = w5('L10', 'meetings'), tLine = w5('L10', 'line');
   const tQ = tQuote - fromMotto, tThirty = w5('L10', 'thirty'), tBiz = n.wordEnd('L10', 'business') - fromMotto;
   const cps = QUOTE_LEN / Math.max(0.6, tBiz - tQ - 0.15);
-  const yearAt = (t) => { const v = lerp(1998, 2024, ramp(t, tDec - 0.1, tDec + 1.4, ease.inOut)); return [Math.floor(v), v - Math.floor(v)]; };
+  const yearK = (t) => ramp(t, tDec - 0.1, tDec + 1.4, ease.inOut);
+  const yearAt = (t) => { const v = lerp(1998, 2024, yearK(t)); return [Math.floor(v), v - Math.floor(v)]; };
+  const mix = (a, b, k) => '#' + [0, 2, 4].map(i => Math.round(lerp(parseInt(a.slice(1 + i, 3 + i), 16), parseInt(b.slice(1 + i, 3 + i), 16), k)).toString(16).padStart(2, '0')).join('');
   const mottoState = (t, o = {}) => {
     const [yr, fr] = yearAt(t);
     const pointing = t > tLine - 0.1;
     const speaking = t > tQ - 0.05 && t < tBiz + 0.05;
     return {
-      t, year: yr, prevYear: yr - 1, flip: yr < 2024 ? 1 - fr : 0,
+      t, year: yr, prevYear: yr - 1, flip: yr < 2024 ? 1 - fr : 0, cfg: { ...jensenNow, hairColor: mix('#1c1b22', '#c9c6c0', yearK(t)) },
       slide: pop(t, tLine - 0.2, 0.3), screenOn: ramp(t, tLine - 0.25, tLine - 0.1), chars: Math.floor(clamp((t - tQ) * cps, 0, QUOTE_LEN)), caret: t > tLine,
-      circle: ramp(t, tThirty + 0.35, tThirty + 0.8, ease.inOut), glance: ramp(t, tBiz - 0.1, tBiz + 0.25, ease.back),
+      circle: ramp(t, tThirty + 0.08, tThirty + 0.5, ease.inOut), glance: ramp(t, tBiz - 0.1, tBiz + 0.25, ease.back),
       audienceBob: pop(t, tMeet, 0.3) < 1 ? (1 - pop(t, tMeet, 0.3)) * -40 : 0,
       pose: {
         ...idle(t, 7), mood: 'neutral', mouth: 'flat', talk: speaking ? talk(t, 3) : 0, face: pointing ? -0.25 : 0, lookX: speaking ? 0.3 : 0,
@@ -436,7 +446,7 @@ export default function (n) {
   };
   const motto = {
     id: 'motto', from: fromMotto,
-    sfx: [[tDec, 'swish', 0.6], [tMeet, 'pop', 0.4], [tLine - 0.22, 'tick', 0.8], [tLine - 0.15, 'ding', 0.5], [tQ, 'type', 0.5], [tThirty + 0.35, 'scribble', 0.7]],
+    sfx: [[tDec, 'swish', 0.6], [tMeet, 'pop', 0.4], [tLine - 0.22, 'tick', 0.8], [tLine - 0.15, 'ding', 0.5], [tQ, 'type', 0.5], [tThirty + 0.08, 'scribble', 0.7]],
     render(t, ctx) {
       const z = tween(t, 0, ctx.dur, 1.0, 1.06, ease.linear);
       return cam(push(z, 520, 760), stageWorld(t, mottoState(t)));
@@ -455,18 +465,19 @@ export default function (n) {
       if (ip >= 1) return drawHookTop(0, { groupTimes });
       // push in on Jensen's face
       const k = ramp(t, 0, 0.75, ease.inOut);
-      const st = mottoState(mottoEnd + t, { armL: 'down', face: 0, lookX: 0.2, lookY: -0.6 * k, mood: 'neutral', talk: 0, glance: 0 });
+      const st = { ...mottoState(mottoEnd + t, { armL: 'down', face: 0, lookX: 0.2, lookY: -0.6 * k, mood: 'neutral', talk: 0 }), glance: 0 };
+      st.screenOn = 1 - ramp(t, 0, 0.35);
       const headY = JN.y - 372 * JN.s;
       const sx = lerp(520, 560, k), sy = lerp(760, 960, k);
       let s = cam({ zoom: lerp(1.06, 1.62, k), fx: lerp(520, JN.x, k), fy: lerp(760, headY, k), dx: sx - W / 2, dy: sy - H / 2 }, stageWorld(mottoEnd + t, st));
       // thought bubble with the cliff memory
       const bc = [520, 470], bs = pop(t, 0.22, 0.4);
       if (bs > 0) {
-        s += rect(-100, -100, W + 200, H + 200, { fill: '#0c0f22', stroke: 'none', op: 0.3 * clamp(bs) });
+        s += rect(-100, -100, W + 200, H + 200, { fill: '#0c0f22', stroke: 'none', op: 0.45 * clamp(bs) });
         const rx = 420 * bs, ry = 218 * bs;
         const [defs, id] = clipShape(`<path transform="translate(${bc[0]} ${bc[1]})" d="${cloudPath(rx, ry, 12, 3)}"/>`);
         const ct = 0.28 + (t - tForgot);                    // the grab lands on "forgot"
-        const mem = at({ x: bc[0], y: bc[1], s: 0.58 }, at({ x: -640, y: -640 }, drawCliff(ct, { tGrab: 0.28, tSega: 0.9, camera: false, rain: false })));
+        const mem = at({ x: bc[0], y: bc[1], s: 0.58 }, at({ x: -600, y: -780 }, drawCliff(ct, { tGrab: 0.28, tSega: 0.9, camera: false, rain: false })));
         s += at({ x: bc[0], y: bc[1] }, thoughtCloud(rx, ry, { tx: 40, ty: 330 * bs, bumps: 12, seed: 3, sw: 10 }));
         s += defs + at({ clip: id }, mem + rect(0, 0, W, H, { fill: '#f6c945', stroke: 'none', op: 0.1 }));
         s += at({ x: bc[0], y: bc[1] }, path(cloudPath(rx, ry, 12, 3), { sw: 10 }));

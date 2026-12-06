@@ -8,19 +8,19 @@ export function cheque({ w = 780, h = 360, amount = '$5,000,000', payTo = 'NVIDI
   // guilloche-ish wavy security lines
   for (let i = 0; i < 4; i++) s += path(`M${-w / 2 + 20},${-h / 2 + 40 + i * 12} ` + Array.from({ length: 12 }, (_, k) => `q${w / 48},${i % 2 ? 8 : -8} ${w / 24},0`).join(' '), { sw: 2, stroke: '#9fc08a', op: 0.8 });
   s += rect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, { stroke: '#9fc08a', sw: 3, r: 6 });
-  if (from) s += text(from, -w / 2 + 40, -h / 2 + 104, { size: 46, font: 'print', anchor: 'start', fill: C.blueDark, ls: 3 });
-  s += text('No. ' + num, w / 2 - 40, -h / 2 + 60, { size: 30, font: 'print', anchor: 'end', op: 0.6 });
+  if (from) s += text(from, -w / 2 + 40, -h / 2 + 96, { size: 46, font: 'print', anchor: 'start', fill: C.blueDark, ls: 3 });
+  s += text('No. ' + num, -w / 2 + 40, -h / 2 + 140, { size: 28, font: 'print', anchor: 'start', op: 0.55 });
   // pay to line
-  s += text('PAY TO', -w / 2 + 40, 4, { size: 34, font: 'print', anchor: 'start', op: 0.75 });
-  s += text(payTo, -w / 2 + 170, 6, { size: 62, font: 'marker', anchor: 'start', fill: ink });
-  s += line(-w / 2 + 160, 18, w * 0.16, 18, { sw: 3, op: 0.6 });
+  s += text('PAY TO', -w / 2 + 40, 44, { size: 34, font: 'print', anchor: 'start', op: 0.75 });
+  s += text(payTo, -w / 2 + 170, 46, { size: 62, font: 'marker', anchor: 'start', fill: ink });
+  s += line(-w / 2 + 160, 58, w / 2 - 40, 58, { sw: 3, op: 0.6 });
   // amount box
   const bw = Math.max(250, amount.length * 32 + 30);
-  s += rect(w / 2 - 40 - bw, -h / 2 + 76, bw, 92, { fill: '#fffdf6', sw: 5, r: 6 });
-  s += text(amount, w / 2 - 40 - bw / 2, -h / 2 + 140, { size: 56, font: 'marker', fill: ink });
+  s += rect(w / 2 - 40 - bw, -h / 2 + 36, bw, 92, { fill: '#fffdf6', sw: 5, r: 6 });
+  s += text(amount, w / 2 - 40 - bw / 2, -h / 2 + 100, { size: 56, font: 'marker', fill: ink });
   // words line + signature
-  s += text(words, -w / 2 + 40, h / 2 - 76, { size: 44, font: 'hand', weight: 700, anchor: 'start', fill: C.blueDark });
-  s += line(-w / 2 + 34, h / 2 - 62, w * 0.12, h / 2 - 62, { sw: 3, op: 0.6 });
+  s += text(words, -w / 2 + 40, h / 2 - 50, { size: 44, font: 'hand', weight: 700, anchor: 'start', fill: C.blueDark });
+  s += line(-w / 2 + 34, h / 2 - 38, w * 0.12, h / 2 - 38, { sw: 3, op: 0.6 });
   if (sign) s += path(`M${w / 2 - 250},${h / 2 - 60} c20,-40 30,-40 26,-6 c-4,30 24,-44 40,-30 c14,12 -6,30 14,20 c20,-10 30,-28 50,-12 c14,12 40,-10 70,-14`, { sw: 4, stroke: C.blueDark });
   s += line(w / 2 - 270, h / 2 - 40, w / 2 - 40, h / 2 - 40, { sw: 3, op: 0.6 });
   return s;
