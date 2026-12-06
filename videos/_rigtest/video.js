@@ -1,4 +1,4 @@
-// Rig test: a line-up of characters, moods and poses. Not a real video.
+// Rig test: a line-up of characters, moods and poses, then close-ups. Not a real video.
 import { W, H, C, bg, rect, at, text, line } from '../../engine/core.js';
 import { person, idle, talk, bubble } from '../../engine/character.js';
 import { makeVideo } from '../../engine/video.js';
@@ -17,15 +17,21 @@ const cast = [
 const moods = ['neutral', 'happy', 'worried', 'angry', 'surprised', 'sad', 'determined', 'smug', 'neutral'];
 const arms = [['down', 'point'], ['hip', 'wave'], ['chin', 'down'], ['cross', 'cross'], ['cheer', 'cheer'], ['down', 'phone'], ['shrug', 'shrug'], ['table', 'table'], ['head', 'hip']];
 
-export default ({ script, timings }) => makeVideo({ script, timings, scenes: [{
+export default ({ script, timings }) => makeVideo({ script, timings, captions: false, scenes: [{
   id: 'lineup', from: 0,
   render: (t) => {
-    let s = bg(C.wall) + rect(-10, 1500, W + 20, 500, { fill: C.floor }) + line(0, 1500, W, 1500);
+    let s = bg(C.wall) + rect(-10, 1700, W + 20, 300, { fill: C.floor }) + line(0, 1700, W, 1700);
     cast.forEach((c, i) => {
       const col = i % 3, row = Math.floor(i / 3);
-      s += at({ x: 190 + col * 350, y: 520 + row * 500, s: 0.82 }, person(c, { ...idle(t, i), mood: moods[i], armL: arms[i][0], armR: arms[i][1], face: (col - 1) * -0.5, talk: i === 1 ? talk(t, 1) : 0, view: i === 8 ? 'back' : 'front', sweat: i === 2 ? 1 : 0 }));
+      s += at({ x: 190 + col * 350, y: 560 + row * 560, s: 0.95 }, person(c, { ...idle(t, i), mood: moods[i], armL: arms[i][0], armR: arms[i][1], face: (col - 1) * -0.5, talk: i === 1 ? talk(t, 1) : 0, view: i === 8 ? 'back' : 'front', sweat: i === 2 ? 1 : 0, legs: i === 5 ? 'sit' : true }));
     });
-    s += bubble('We need the money.\nOr we die.', 760, 1150, { tx: 800, ty: 1000 });
     return s;
   },
+}, {
+  id: 'close', from: 2,
+  render: (t) => bg('#cfd8d2') +
+    at({ x: 300, y: 980, s: 2.1 }, person(cast[0], { ...idle(t, 1), mood: 'determined', armL: 'hip', armR: 'point', face: 0.3 })) +
+    at({ x: 790, y: 980, s: 2.1 }, person(cast[3], { ...idle(t, 2), mood: 'happy', armL: 'chin', armR: 'down', face: -0.3, legs: true })) +
+    at({ x: 300, y: 1880, s: 2.1 }, person(cast[1], { ...idle(t, 3), mood: 'surprised', armL: 'cheer', armR: 'wave', talk: 0.8 })) +
+    at({ x: 790, y: 1880, s: 2.1 }, person(cast[4], { ...idle(t, 4), mood: 'worried', armL: 'face', armR: 'chest', sweat: 0.5 })),
 }] });

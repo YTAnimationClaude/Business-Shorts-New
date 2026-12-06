@@ -37,8 +37,9 @@ function measure(str, size, font) {
   if (!mctx) mctx = (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(8, 8) : document.createElement('canvas')).getContext('2d');
   mctx.font = `700 ${size}px "${font}"`; return mctx.measureText(str).width;
 }
-// centred a little left of the middle and kept narrow: the Shorts buttons cover the right 190 px
-export const CAPTION = { cx: 500, y: 1300, size: 132, font: FONT.brush, maxWidth: 790, lineH: 126, maxWords: 3, maxChars: 15 };
+// Captions are straight (no tilt) and set in one uniform rounded font at one size (owner's request).
+// Centred a little left of the middle and kept narrow: the Shorts buttons cover the right 190 px.
+export const CAPTION = { cx: 500, y: 1300, size: 104, font: FONT.caption, maxWidth: 800, lineH: 118, maxWords: 3, maxChars: 15, tilt: 0 };
 
 export function buildCaptions(script, timings, opt = {}) {
   const o = { ...CAPTION, ...opt }, chunks = [];
@@ -76,9 +77,19 @@ export function buildCaptions(script, timings, opt = {}) {
 
 export function drawCaption(chunks, T, opt = {}) {
   const o = { ...CAPTION, ...opt };
-  const c = chunks.find(c => T >= c.start && T < c.end); if (!c) return '';
+  let c = chunks.find(c => T >= c.start && T < c.end); if (!c) return '';
   // lay the words out on one or two lines
-  const sp = o.size * 0.24; let size = o.size;
+  const sp = o.size * 0.26; let size = o.size;
+  // a hyphenated word that is too wide for one line breaks at a hyphen instead of shrinking the type
+  const words = [];
+  for (const w of c.words) {
+    if (w.text.includes('-') && measure(w.text, size, o.font) > o.maxWidth) {
+      const parts = w.text.split('-'); let best = 1, bd = Infinity;
+      for (let k = 1; k < parts.length; k++) { const d = Math.abs(parts.slice(0, k).join('-').length - parts.slice(k).join('-').length); if (d < bd) { bd = d; best = k; } }
+      words.push({ ...w, text: parts.slice(0, best).join('-') + '-' }, { ...w, text: parts.slice(best).join('-') });
+    } else words.push(w);
+  }
+  c = { ...c, words };
   const widths = c.words.map(w => measure(w.text, size, o.font));
   const total = widths.reduce((a, b) => a + b, 0) + sp * (c.words.length - 1);
   let rows = [c.words.map((w, i) => i)];
@@ -96,17 +107,17 @@ export function drawCaption(chunks, T, opt = {}) {
     for (const i of r) {
       const w = c.words[i], ww = widths[i] * fit, cx = x + ww / 2;
       if (T >= w.start - 0.04) {
-        const k = ramp(T, w.start - 0.04, w.start + 0.14, ease.back), sc = 0.6 + 0.4 * k;
+        const k = ramp(T, w.start - 0.04, w.start + 0.1, ease.out), sc = 0.9 + 0.1 * k;
         const fill = w.hi ? C.yellow : '#ffffff';
         const common = `x="0" y="0" font-family="${o.font}" font-size="${size * fit}" font-weight="700" text-anchor="middle"`;
-        s += `<g transform="translate(${cx.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(3)})">` +
-          `<text ${common} fill="${INK}" stroke="${INK}" stroke-width="${size * 0.2}" stroke-linejoin="round" transform="translate(0 9)" opacity="0.9">${esc(w.text)}</text>` +
+        s += `<g transform="translate(${cx.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(3)})" opacity="${(0.4 + 0.6 * k).toFixed(2)}">` +
+          `<text ${common} fill="${INK}" stroke="${INK}" stroke-width="${size * 0.2}" stroke-linejoin="round" transform="translate(0 7)" opacity="0.9">${esc(w.text)}</text>` +
           `<text ${common} fill="${fill}" stroke="${INK}" stroke-width="${size * 0.17}" stroke-linejoin="round" paint-order="stroke fill">${esc(w.text)}</text></g>`;
       }
       x += ww + sp * fit;
     }
   });
-  return `<g transform="rotate(-2 ${o.cx} ${o.y})">${s}</g>`;
+  return o.tilt ? `<g transform="rotate(${o.tilt} ${o.cx} ${o.y})">${s}</g>` : `<g>${s}</g>`;
 }
 
 /**

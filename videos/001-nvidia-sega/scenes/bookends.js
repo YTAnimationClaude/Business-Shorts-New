@@ -343,9 +343,7 @@ export default function (n) {
       }));
       { const bx = 490 + (4 + look * 17) * 1.42, by = 1300 + (-322 + Math.sin(t * 26) * 4 - 6) * 1.42 - 7;
         const ex = bx + 34, ey = by + 96, sl = jensen.outfit.color;
-        s += line(ex, ey, bx, by + 8, { sw: 36 }) + line(ex, ey, bx, by + 8, { sw: 20, stroke: sl });
-        s += circle(bx, by + 4, 23, { fill: jensen.skin, sw: 7 });
-        for (const k of [-1, 0, 1]) s += circle(bx + k * 13, by - 16, 9, { fill: jensen.skin, sw: 5 });
+        s += path(`M${ex},${ey} Q${ex - 6},${by + 44} ${bx},${by + 2}`, { sw: 17 });   // arm line up to the mouth, drawn over the face
         const ch = Math.sin(t * 26) > 0 ? 1 : 0;
         s += path(`M${bx - 48},${by - 30} l-16,-10 M${bx - 50},${by - 6} l-20,0 M${bx + 46},${by - 32} l16,-12`, { sw: 5, op: 0.4 + ch * 0.5 }); }
       // "1 MONTH LEFT" tag

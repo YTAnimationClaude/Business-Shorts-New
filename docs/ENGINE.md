@@ -32,13 +32,15 @@ videos/<id>/          script.json, cast.js, scenes/*.js, video.js, build/ (gener
 ## character.js
 
 `person(cfg, pose)` draws a figure with its feet at the local origin (standing height about 470 units).
+Head centre is (0, -372) with radius 96; shoulders are at (+-72, -258). Arms and legs are ink lines of width
+`ARM_W` with no hands: `armL` / `armR` give the point where the arm line ends. `tone(hex, k)` lightens or darkens a colour.
 
 - `cfg`: `{ skin, hair: 'side'|'short'|'curly'|'spiky'|'parted'|'sides'|'bob'|'bun'|'cap'|'bald', hairColor,
-  glasses: 'rect'|'round', moustache, beard, outfit: { type: 'shirt'|'suit'|'jacket'|'hoodie'|'tee'|'dress'|'apron'|'plaid', color, shirt, tie } }`
+  glasses: 'rect'|'round', moustache, beard, shoeColor, outfit: { type: 'shirt'|'suit'|'jacket'|'hoodie'|'tee'|'dress'|'apron'|'plaid', color, shirt, tie } }`
 - `pose`: `{ view: 'front'|'back', face: -1..1 (head turn), lookX, lookY, mood: 'neutral'|'happy'|'worried'|'angry'|'surprised'|'sad'|'determined'|'smug',
   mouth: 'smile'|'grin'|'frown'|'wavy'|'o'|'gasp'|'smirk'|'flat', talk: 0..1, blink: 0..1, eyes: 'closed'|'happy'|'x', wide,
   armL, armR: preset or [x, y] hand position in local units, legs: true|false|'sit', stride: -1..1, tilt, bob, lean, sweat, tear, blush,
-  shadow: false, holdL, holdR: svg drawn at that hand }`
+  shadow: false, holdL, holdR: svg drawn at the end of that arm }`
 - Arm presets: `down hip up cheer point out chin head phone table chest cross shrug wave forward face`.
   `armL` is the character's left on screen (negative x). Custom positions are local coordinates, e.g. `[150, -300]`.
 - `legs: false` hides the legs (use when the figure is behind a desk or cropped at the waist).

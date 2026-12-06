@@ -26,6 +26,8 @@ furniture and wall details, the simple faces. Skip the sponsor segments.
   hard-coded absolute seconds.
 - Draw everything yourself in code. Company names are hand-lettered text in our fonts; do not redraw real
   logos, mascots or trade dress. Speech bubbles are short paraphrases.
+- Characters have no hands: arms are ink lines that end at, or curl over, what they hold. Never draw
+  mitten circles, fists or fingers on a character.
 - Every shot: full-frame set with depth, a slow camera move, living characters (`idle`, `talk`, mood
   changes), and timed events that land on narrated words. Something new at least every 2-3 seconds.
 - Respect the frame zones in `docs/STYLE.md`: faces, bubbles and lettering inside x 65-1015, y 300-1180;

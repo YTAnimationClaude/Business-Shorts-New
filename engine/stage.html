@@ -8,6 +8,7 @@
   @font-face { font-family: 'Patrick Hand'; src: url('fonts/PatrickHand-Regular.ttf'); }
   @font-face { font-family: 'Kalam'; src: url('fonts/Kalam-Bold.ttf'); font-weight: 700; }
   @font-face { font-family: 'Permanent Marker'; src: url('fonts/PermanentMarker-Regular.ttf'); }
+  @font-face { font-family: 'Fredoka'; src: url('fonts/Fredoka.ttf'); font-weight: 300 700; }
   html, body { margin: 0; background: #111; overflow: hidden; }
   svg { display: block; width: 1080px; height: 1920px; }
   text { font-kerning: normal; }
@@ -39,7 +40,7 @@
   try { const r = await fetch(`/${dir}/build/timings.json?v=${Date.now()}`); if (r.ok) timings = await r.json(); } catch (e) { timings = null; }
   if (!timings) timings = estimateTimings(script);
   const video = mod.default({ script, timings });
-  for (const f of ['Caveat', 'Caveat Brush', 'Patrick Hand', 'Kalam', 'Permanent Marker']) await document.fonts.load(`700 40px "${f}"`);
+  for (const f of ['Caveat', 'Caveat Brush', 'Patrick Hand', 'Kalam', 'Permanent Marker', 'Fredoka']) await document.fonts.load(`700 40px "${f}"`);
   await document.fonts.load(`400 40px "Caveat"`);
   await document.fonts.ready;
   const root = document.getElementById('root');

@@ -71,7 +71,7 @@ export const poly = (pts, o) => `<polygon points="${pts.map(p => n(p[0]) + ',' +
 // a filled shape without outline
 export const flat = (d, fill, op) => `<path d="${d}" fill="${fill}"${op !== undefined ? ` opacity="${op}"` : ''}/>`;
 
-export const FONT = { hand: 'Caveat', brush: 'Caveat Brush', print: 'Patrick Hand', marker: 'Permanent Marker', kalam: 'Kalam' };
+export const FONT = { hand: 'Caveat', brush: 'Caveat Brush', print: 'Patrick Hand', marker: 'Permanent Marker', kalam: 'Kalam', caption: 'Fredoka' };
 // text(str, x, y, {size, font, fill, anchor, weight, rot, outline, ow, ls})
 export function text(str, x, y, o = {}) {
   const size = o.size || 48, font = FONT[o.font || 'print'] || o.font, fill = o.fill || INK;

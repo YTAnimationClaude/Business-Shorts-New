@@ -44,8 +44,20 @@ No stock assets, no footage, no real logos.
   must work as a poster, the last frame must equal the first (seamless loop).
 - Reuse the engine, the rig and props; draw new sets and stage new shots for every video (the channel must
   not look templated).
-- The same look every time: `INK` outlines, palette `C`, the bean rig, Caveat Brush captions, Kokoro
-  `am_michael` at speed 1.25 unless the owner has approved another voice.
+- The same look every time: `INK` outlines, palette `C`, the detailed bean rig, straight Fredoka Bold
+  captions, Kokoro `am_michael` at speed 1.25 unless the owner has approved another voice.
 - Do not publish, schedule or post anything. Deliver the MP4 to the owner in the session.
 - Commit to `main` and push when a video or a pipeline change is finished. `build/`, `.venv/` and `models/`
   stay out of git; the final MP4 goes in `videos/NNN-slug/` if it is under 95 MB.
+
+## Owner feedback so far (2026-12-06, on the first cut of video 001)
+
+- Captions must be straight, not slanted, in a uniform font. Done in the engine (`CAPTION` in `engine/video.js`).
+- Characters must be higher quality and more detailed. The rig was redrawn (version 2 in `engine/character.js`).
+- Hands: the round mitten hands "look really bad"; the owner wants them exactly like the reference videos
+  (the owner named the source as "Crayon Capital"), which draw arms as plain black lines with no hands. All
+  characters now follow that; see `docs/STYLE.md`.
+- "Make the video with Fable 5.2." This session's reading: picture work on a video (rig, captions, shot
+  fixes, final assembly) is done by the main session, which runs on Fable 5.2, not handed to subagents.
+  Subagents, when used at all, still run on Opus 5.5 at high effort (standing rule 3). Ask the owner if a
+  future session needs this settled differently.

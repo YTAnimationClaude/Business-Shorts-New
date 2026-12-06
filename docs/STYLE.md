@@ -1,7 +1,7 @@
 # Napkin Empires: visual style
 
 The look comes from studying the two videos in `reference/`: flat 2D cartoons with thick dark outlines,
-simple round-headed characters, drawn sets with real furniture and props, handwritten captions, and limited
+round-headed characters with line limbs, drawn sets with real furniture and props, hand-lettered signs and bubbles, and limited
 but constant motion. Everything here is our own artwork, drawn in code. Nothing is traced or copied from
 the references, and no real logos are reproduced.
 
@@ -28,8 +28,13 @@ letterbox a 16:9 picture into the vertical frame. Check with `--guides` (see `do
 
 ## Characters (the bean rig, `engine/character.js`)
 
-- Everybody is drawn by `person(cfg, pose)`: round head, bean body, noodle arms with mitten hands, stick
-  legs. People differ by skin, hair, glasses, facial hair and outfit only.
+- Everybody is drawn by `person(cfg, pose)`: round head with ears, nose, shaded and stranded hair and a
+  shadow side; a bean body wearing real clothes (collars, lapels, tie, zips, pockets, plaid, folds).
+  People differ by skin, hair, glasses, facial hair and outfit.
+- **Arms and legs are single thick ink lines that simply end. No hands are drawn, ever** (the owner's
+  choice, matching the reference videos). Legs end in small shoes. A character "holds" something by having
+  the arm line end at it or curl over its edge. Do not add mitten circles, fists or fingers in scene code.
+  The only drawn hands are deliberate props (for example the giant reaching hand in video 001).
 - A character keeps the same config for the whole video (`videos/<id>/cast.js`). Real founders are loose
   caricatures recognisable by two or three signature features (Jensen: black side-swept hair, rectangular
   glasses, black leather jacket).
@@ -40,8 +45,9 @@ letterbox a 16:9 picture into the vertical frame. Check with `--guides` (see `do
 
 ## Lettering
 
-- Narration captions: Caveat Brush, white with a thick ink outline, 1-3 words at a time, each word pops
-  in as it is spoken, highlighted words (marked `*like this*` in the script) in yellow. The engine does this.
+- Narration captions: Fredoka Bold, one size, **straight (never tilted)**, white with a thick ink outline,
+  1-3 words at a time, each word appearing as it is spoken, highlighted words (marked `*like this*` in the
+  script) in yellow. The owner asked for straight captions in a uniform font; the engine does this.
 - In-picture lettering (signs, documents, labels, name tags): Patrick Hand (`font: 'print'`), capitals
   for signs. Speech bubbles: Caveat bold (`bubble()`). Stamps and big numbers: Permanent Marker (`font: 'marker'`).
 - Company names are hand-lettered in our fonts. We do not redraw trademarked logos or mascots.

@@ -103,18 +103,23 @@ export function reachHand({ len = 1100, sleeve = C.blue, cuff = '#fbf8f0', skin 
       (labelTag ? rect(-tw / 2, -30, tw, 60, { fill: '#fbf3dc', r: 6, sw: 5 }) + circle(-tw / 2 + 12, 0, 4, { fill: INK, stroke: 'none' }) + circle(tw / 2 - 12, 0, 4, { fill: INK, stroke: 'none' }) : '') +
       text(label, 0, labelFont === 'print' ? 17 : 20, { size: labelFont === 'print' ? 54 : 58, font: labelFont, fill: labelColor || sleeve }));
   }
-  back += rect(-46, -104, 92, 40, { fill: skin, sw: 6 });
-  // thumb (behind the palm when open)
-  const tx = lerp(-104, -64, grip), ty = lerp(-4, 34, grip);
-  back += line(-50, -40, tx, ty, { sw: 40 }) + line(-50, -40, tx, ty, { sw: 27, stroke: skin });
-  back += ellipse(0, -36, 74, 64, { fill: skin, sw: 7 });
+  const shade = 'rgba(120,60,30,0.18)';
+  back += rect(-48, -108, 96, 46, { fill: skin, sw: 7 });
+  // thumb (behind the palm when open): two joints
+  const tx = lerp(-112, -66, grip), ty = lerp(2, 40, grip), kx = lerp(-84, -70, grip), ky = lerp(-34, -6, grip);
+  back += path(`M-52,-48 Q${kx},${ky} ${tx},${ty}`, { sw: 44 }) + path(`M-52,-48 Q${kx},${ky} ${tx},${ty}`, { sw: 30, stroke: skin });
+  // back of the hand: wider at the knuckles
+  const palm = 'M-56,-84 C-76,-52 -80,-8 -70,24 L70,24 C80,-8 76,-52 56,-84 Z';
+  back += path(palm, { fill: skin }) + flat('M30,-84 C50,-50 54,-10 46,24 L70,24 C80,-8 76,-52 56,-84 Z', shade);
   let front = '';
-  const fl = lerp(96, 56, grip);
-  for (const [fx, k] of [[-48, 0.86], [-17, 1], [15, 1], [46, 0.84]]) {
-    const ex = fx * lerp(1, 0.86, grip), ey = fl * k;
-    front += line(fx, 0, ex, ey, { sw: 36 }) + line(fx, 0, ex, ey, { sw: 23, stroke: skin });
+  const fl = lerp(104, 60, grip);
+  for (const [fx, k] of [[-51, 0.84], [-17, 1], [17, 0.98], [50, 0.8]]) {
+    const ex = fx * lerp(1, 0.9, grip), ey = 14 + fl * k;
+    front += line(fx, 14, ex, ey, { sw: 40 }) + line(fx, 14, ex, ey, { sw: 27, stroke: skin });
+    front += path(`M${lerp(fx, ex, 0.5) - 9},${lerp(14, ey, 0.5)} q9,5 18,0`, { sw: 4, op: 0.4 });          // finger joint
   }
-  front += flat(`M-60,-6 Q0,18 60,-6 L60,-30 Q0,-10 -60,-30 Z`, skin);
+  front += flat('M-64,-4 L64,-4 L64,22 Q0,34 -64,22 Z', skin);
+  for (const fx of [-51, -17, 17, 50]) front += path(`M${fx - 12},12 q12,-12 24,0`, { sw: 5, op: 0.55 });   // knuckles
   if (part === 'back') return back;
   if (part === 'front') return front;
   return back + front;

@@ -207,8 +207,8 @@ export default function (n) {
           // Jensen behind the bench, holding the card up like a trophy
           who(jensen, 280, OY, S, posJ),
           at({ x: 290, y: cardY, r: -3, s: 0.88 }, graphicsCard({ label: 'NV1', sticker: '3D!' })),
-          // mittens on top of the card edges
-          circle(110, cardY + 20, 22, { fill: jensen.skin, sw: 8 }), circle(468, cardY + 20, 22, { fill: jensen.skin, sw: 8 }),
+          // the arm lines curl over the card edges
+          path(`M92,${cardY + 52} Q98,${cardY + 12} 128,${cardY + 6}`, { sw: 21 }), path(`M486,${cardY + 52} Q480,${cardY + 12} 450,${cardY + 6}`, { sw: 21 }),
           // bench
           at({ x: 540, y: 1150 }, workbench(980, 290)),
           // cable from card to monitor
@@ -391,8 +391,8 @@ export default function (n) {
           t > tCons ? at({ x: 236, y: 1146, s: pop(t, tCons, 0.35) * 0.92 }, gameConsole({ q: pop(t, tChip, 0.35) }), at({ x: -150, y: -10, r: 8, s: 0.7 }, gamepad({}))) : '',
           t > tChip ? at({ x: 250, y: 862 + Math.sin(t * 6) * 6, r: 8, s: pop(t, tChip + 0.06, 0.35) }, text('?', 0, 50, { size: 170, font: 'marker', fill: C.yellow, outline: INK, ow: 16 })) : '',
           contract,
-          // fingers over the contract edge
-          up > 0.6 ? circle(572, cY + 40, 22, { fill: jensen.skin, sw: 8 }) : '',
+          // the arm line curls over the contract edge
+          up > 0.6 ? path(`M548,${cY + 74} Q556,${cY + 40} 588,${cY + 34}`, { sw: 21 }) : '',
         ];
         return push({ zoom, fx: 540, fy: 820 }, ...sc);
       },
