@@ -1,4 +1,4 @@
-// Napkin Empires engine: core helpers.
+// Sketchy Business engine: core helpers.
 // Everything is a pure function of time that returns an SVG string. No DOM state, no CSS animation,
 // so any frame can be rendered on its own and renders are repeatable.
 

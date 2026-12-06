@@ -1,10 +1,11 @@
-# The channel: Napkin Empires
+# The channel: Sketchy Business
 
 **Promise:** the one moment a famous company almost died, got lucky or bet everything, told in under a
 minute as a hand-drawn cartoon. *Every giant started as a sketch.*
 
-- **Name:** Napkin Empires (suggested handle `@NapkinEmpires`). The name nods to business plans drawn on
-  napkins and to the sketchy, drawn look. The owner can rename it; nothing in the pipeline depends on it.
+- **Name:** Sketchy Business (suggested handle `@SketchyBusiness`, not yet checked on YouTube). Chosen by the
+  owner on 2026-12-06; it replaced the working name "Napkin Empires". It nods to the sketched look and to
+  risky company moments. Nothing in the pipeline depends on the name.
 - **Format:** YouTube Shorts, 1080 x 1920, 35-55 seconds (never over 59), one story per video.
 - **Subjects:** companies people already know (NVIDIA, Anthropic, Nintendo, FedEx, Apple, LEGO, Netflix ...).
   The topic of a video is one turning point, not the whole history.
@@ -22,7 +23,8 @@ minute as a hand-drawn cartoon. *Every giant started as a sketch.*
 - Description: one sentence of story, the source list, then "Not affiliated with the companies mentioned.
   Dialogue is dramatised."
 - 3-5 hashtags: `#shorts #business` plus the company.
-- Nothing is published by sessions in this repository. Publishing is the owner's step.
+- A video is published only after the owner's Approve & publish tap on the Idea Board (or their "publish" in
+  chat), through the hub in `publish/`. Sessions never publish on their own.
 
 ## Staying monetisable
 

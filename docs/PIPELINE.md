@@ -57,7 +57,8 @@ H.264 High, yuv420p, 30 fps, AAC 192k. `tools/build.sh videos/<id> --audio` redo
 
 - Commit the video folder (not `build/`) and the MP4 if it is under 95 MB.
 - Send the MP4 to the owner as an attachment with: topic and title, why, style notes.
-- Publishing, schedules and idea boards are not part of this repository's job.
+- Board-made videos are delivered on the Idea Board instead (`ideas/AUTOMATION.md`): the draft under Approve
+  voice, the final under Final check. Publishing happens only after the owner's Approve & publish tap.
 
 ## Voice rules (the owner's, non-negotiable)
 
@@ -67,9 +68,13 @@ H.264 High, yuv420p, 30 fps, AAC 192k. `tools/build.sh videos/<id> --audio` redo
   a 145-word script is about 850 characters, so about 850 credits per take; half on Flash/Turbo models).
 - When approved: the main session (never a subagent) generates one voice file per line or one for the
   whole script, saves it outside git or under `videos/<id>/voice/`, re-runs word alignment on it and
-  builds with `VOICE=path.wav tools/build.sh videos/<id>`. The picture follows the new timings because
-  scenes take their timing from the narration helper. (The alignment step for an external voice file is
-  not built yet; it is a small extension of `tools/tts.py`.)
+  builds. The tool is `tools/tts_eleven.py` (`DRY_RUN=1` prints the text and the credit estimate;
+  `ELEVENLABS_CONSENT=yes` makes one take; `HISTORY_ID=<id>` re-cuts an existing take for free;
+  `VOICE_FILE=path.wav` aligns any recorded voice). It saves `videos/<id>/narration/` and `tools/build.sh`
+  uses that folder while `script.json` is unchanged. The picture follows the new timings because scenes take
+  their timing from the narration helper. The channel's ElevenLabs voice is set in `channel.json`
+  (`eleven.voice_id`); none is chosen yet.
+- On the Idea Board the `voice` job makes the take; whether the Approve voice tap alone counts as the yes is open (`CLAUDE.md`, "Idea Board").
 - Keys and tokens never go into files, commits or chat. The cloud environment injects credentials itself.
 
 ## What is generated and what is in git

@@ -12,9 +12,17 @@ PY=.venv/bin/python
 B="$V/build"; mkdir -p "$B"
 NAME="$(basename "$V")"
 
-# 1. narration (free local Kokoro voice) + word timings
+# 1. narration + word timings: the approved take saved in <video>/narration/ (tools/tts_eleven.py), else the free Kokoro voice
 HASH="$(sha1sum "$V/script.json" | cut -d' ' -f1)"
-if [ ! -f "$B/timings.json" ] || [ "$(cat "$B/script.sha1" 2>/dev/null)" != "$HASH" ]; then
+if [ -f "$V/narration/timings.json" ]; then
+  if [ "$(cat "$V/narration/script.sha1" 2>/dev/null)" != "$HASH" ]; then
+    echo "script.json changed after the approved voice take in $V/narration/." >&2
+    echo "Re-cut the take for free (HISTORY_ID=<id> $PY tools/tts_eleven.py $V), or remove $V/narration/ to go back to the free voice." >&2
+    exit 1
+  fi
+  echo "== narration (approved take from $V/narration)"
+  cp "$V/narration/narration.wav" "$V/narration/timings.json" "$B/"; echo "$HASH" > "$B/script.sha1"
+elif [ ! -f "$B/timings.json" ] || [ "$(cat "$B/script.sha1" 2>/dev/null)" != "$HASH" ]; then
   echo "== narration (Kokoro)"; $PY tools/tts.py "$V" 2>&1 | grep -vi warn; echo "$HASH" > "$B/script.sha1"
 fi
 

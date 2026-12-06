@@ -1,4 +1,4 @@
-# Napkin Empires: visual style
+# Sketchy Business: visual style
 
 The look comes from studying the two videos in `reference/`: flat 2D cartoons with thick dark outlines,
 round-headed characters with line limbs, drawn sets with real furniture and props, hand-lettered signs and bubbles, and limited

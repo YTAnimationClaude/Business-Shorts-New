@@ -15,7 +15,8 @@ and written down in this repository as they go.
 
 ## What this repository is (decided 2026-12-06)
 
-The channel is **Napkin Empires**: one turning point of a famous company per Short, 45-52 seconds,
+The channel is **Sketchy Business** (the owner's choice on 2026-12-06; the working name before was "Napkin
+Empires"): one turning point of a famous company per Short, 45-52 seconds,
 hand-drawn-looking 2D cartoon, one narrator, handwritten captions. Videos are made entirely in code:
 scenes are JavaScript functions that return SVG for a 1080 x 1920 frame, headless Chromium renders the
 frames, Python makes the narration and synthesizes all music and sound effects, ffmpeg joins it.
@@ -30,6 +31,10 @@ No stock assets, no footage, no real logos.
 | `docs/PIPELINE.md` | step-by-step production, review loop, build, voice rules |
 | `docs/SCENE-BRIEF.md` | the brief handed to anyone (subagent) who builds shots |
 | `docs/research/` | the research behind the rules |
+| `ideas/IDEA_BOARD.md` | the Idea Board: link, idea fields, what fits the channel, hooks |
+| `ideas/AUTOMATION.md` | the automatic jobs the board starts (build, revise, voice, publish, learn, refill, check) |
+| `ideas/DISPATCHER.md` | how queued jobs become worker sessions |
+| `publish/README.md` | the YouTube publishing hub and its one-time setup |
 
 ## Working rules for sessions
 
@@ -46,11 +51,40 @@ No stock assets, no footage, no real logos.
   not look templated).
 - The same look every time: `INK` outlines, palette `C`, the detailed bean rig, straight Fredoka Bold
   captions, Kokoro `am_michael` at speed 1.25 unless the owner has approved another voice.
-- Do not publish, schedule or post anything. Deliver the MP4 to the owner in the session.
+- Videos started from the Idea Board follow `ideas/AUTOMATION.md`: folder `videos/<slug>/` (the idea's slug, no
+  number), branch `short-<slug>`, new props in `videos/<slug>/props/`, delivery on the board.
+- Do not publish, schedule or post anything. Deliver the MP4 to the owner in the session. The one path to
+  YouTube is the board's `publish` job, which runs only after the owner's own Approve & publish tap on that
+  video (the owner asked on 2026-12-06 for every feature of the other boards, publishing included).
 - Commit to `main` and push when a video or a pipeline change is finished. `build/`, `.venv/` and `models/`
   stay out of git; the final MP4 goes in `videos/NNN-slug/` if it is under 95 MB.
 
-## Owner feedback so far (2026-12-06, on the first cut of video 001)
+## Idea Board (built 2026-12-06)
+
+**Board:** https://claude.ai/artifact/Ke4psNTZSrjd81jZpEYLH2 (page source `ideas/idea-board.html`; the data lives
+on the artifact). What the owner decided for it:
+
+- It works like the boards of the owner's other channels, with every feature they have: review of ideas,
+  automatic builds, Approve voice, Request changes, Final check, Approve & publish, learning from feedback,
+  automatic new ideas.
+- For this purpose only, the owner allowed reading the Idea Board files of the other channels
+  (`Giuse002/Shorts_History`: `ideas/`, the idea-board skill, `publish/`). Nothing was copied: page, jobs,
+  tools and hub were written fresh here. Standing rule 4 is otherwise unchanged.
+- It runs on its own dispatcher for now (`ideas/DISPATCHER.md`). Joining the shared dispatcher, or changing
+  anything in another channel's repository, needs the owner's yes.
+- Board builds run on Opus 5.5 at high effort if they reach the quality of video 001; if they do not, use
+  Fable 5.2 (`ideas/DISPATCHER.md` says where to switch). Not yet tested on a real board build.
+- Open, the owner has not decided: (a) whether the Approve voice tap alone counts as the yes for one ElevenLabs
+  take. Until the owner says so in chat, standing rule 2 holds as written and the `voice` job spends nothing
+  (`eleven.tap_is_consent` is `false` in `channel.json`; only the owner's word changes it). (b) Which
+  ElevenLabs voice the channel uses (`eleven.voice_id` is empty). (c) The YouTube channel and its keys
+  (`publish/README.md`); until then nothing can be published. (d) Posting times (`slots` in `channel.json`
+  are the other channels' 03:00, 11:00, 19:00 Central European time as a placeholder).
+
+## Learned from the owner's feedback
+
+Every build, revision and voice job reads this section; the `revise` and `learn` jobs add to it
+(`ideas/FEEDBACK_LOG.md` has the history). First entries: 2026-12-06, on the first cut of video 001.
 
 - Captions must be straight, not slanted, in a uniform font. Done in the engine (`CAPTION` in `engine/video.js`).
 - Characters must be higher quality and more detailed. The rig was redrawn (version 2 in `engine/character.js`).

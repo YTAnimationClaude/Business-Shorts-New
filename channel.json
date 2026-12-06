@@ -1,0 +1,19 @@
+{
+  "name": "Sketchy Business",
+  "handle": "@SketchyBusiness",
+  "board_prefix": "Sketchy Business",
+  "board_tag": "sketchybusiness",
+  "eleven": {
+    "voice_id": "",
+    "tap_is_consent": false,
+    "model": "eleven_v4",
+    "max_seconds": 53,
+    "max_tempo": 1.12
+  },
+  "slots": [
+    "03:00",
+    "11:00",
+    "19:00"
+  ],
+  "timezone": "Europe/Berlin"
+}

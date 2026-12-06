@@ -1,0 +1,522 @@
+<title>Idea Board Sketchy Business</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky header (name, section counts, search), then a single column of idea cards, or one card at a time in review mode. */
+:root {
+  --paper: #f4ecd8; --sheet: #fbf8f0; --ink: #232a44; --soft: #5b5a60; --rule: #d9d2c2; --chip: #ebe3cf;
+  --accent: #2c4a78; --on-accent: #fbf8f0; --keep: #3f7a2c; --drop: #a8322b; --star: #9a6a00; --work: #3d6f9e; --warn-bg: #fbe6c8;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #1c1d27; --sheet: #2a2932; --ink: #f1ead9; --soft: #b3aea2; --rule: #3f3e49; --chip: #34333d;
+  --accent: #8fb3e6; --on-accent: #171822; --keep: #8fce5a; --drop: #f08a7c; --star: #f6c945; --work: #9cc3ee; --warn-bg: #4a3a1f;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #1c1d27; --sheet: #2a2932; --ink: #f1ead9; --soft: #b3aea2; --rule: #3f3e49; --chip: #34333d;
+  --accent: #8fb3e6; --on-accent: #171822; --keep: #8fce5a; --drop: #f08a7c; --star: #f6c945; --work: #9cc3ee; --warn-bg: #4a3a1f;
+  color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper) }
+.page { max-width: 760px; margin: 0 auto; padding-block: 0 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); padding-block: 14px 10px; border-bottom: 3px solid var(--ink); display: grid; gap: 8px }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; line-height: 1.1; margin: 0; text-wrap: balance }
+.sub { color: var(--soft); font-size: .87rem }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px }
+.tab { flex: none; font: 500 .85rem var(--body); color: var(--ink); background: var(--chip); border: 2px solid transparent; border-radius: 999px; padding: 5px 11px; cursor: pointer; white-space: nowrap }
+.tab b { margin-left: 6px; font-variant-numeric: tabular-nums }
+.tab[aria-pressed="true"] { background: var(--ink); color: var(--paper) }
+.tools { display: flex; gap: 8px; flex-wrap: wrap }
+input[type="search"] { flex: 1 1 180px; min-width: 0; font: inherit; color: var(--ink); background: var(--sheet); border: 2px solid var(--rule); border-radius: 8px; padding: 7px 10px }
+.btn { font: 600 .9rem var(--body); color: var(--ink); background: var(--sheet); border: 2px solid var(--ink); border-radius: 8px; padding: 7px 13px; cursor: pointer }
+.btn:disabled { opacity: .5; cursor: default }
+.btn.keep { background: var(--keep); border-color: var(--keep); color: var(--on-accent) }
+.btn.star { border-color: var(--star); color: var(--star) }
+.btn.drop { border-color: var(--drop); color: var(--drop) }
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.btn.big { padding: 12px 18px; font-size: 1rem; flex: 1 1 auto }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.list, .one { display: grid; gap: 14px; margin-top: 14px }
+.card { background: var(--sheet); border: 2px solid var(--ink); border-radius: 12px; padding: 16px; display: grid; gap: 10px; min-width: 0 }
+.card.starred { border-color: var(--star) }
+.card h2 { font-family: var(--display); font-weight: 700; font-size: 1.22rem; line-height: 1.2; margin: 0; text-wrap: balance; overflow-wrap: anywhere }
+.badge { justify-self: start; font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 6px; padding: 2px 8px; background: var(--chip) }
+.badge.kept, .badge.published { color: var(--keep) } .badge.dropped { color: var(--drop) }
+.badge.voice_review, .badge.final_review { background: var(--accent); color: var(--on-accent) }
+.badge.work { color: var(--work) }
+.lbl { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--soft) }
+.fld p { margin: 2px 0 0; max-width: 68ch; overflow-wrap: anywhere; white-space: pre-wrap }
+.fld.lead p { font-size: 1.02rem }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--soft); font-size: .84rem }
+.meta a, .fld a { color: var(--accent) }
+.box { border-top: 2px dashed var(--rule); padding-top: 10px; display: grid; gap: 8px }
+.alert { background: var(--warn-bg); border: 2px solid var(--star); border-radius: 8px; padding: 9px 12px; overflow-wrap: anywhere }
+.panel { background: var(--sheet); border: 2px dashed var(--ink); border-radius: 12px; padding: 12px 14px; margin-top: 14px; display: grid; gap: 6px; justify-items: start }
+.notice { border: 2px dashed var(--rule); border-radius: 12px; padding: 18px; color: var(--soft); margin-top: 14px }
+.notice strong { display: block; color: var(--ink) }
+textarea { width: 100%; min-height: 64px; font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--rule); border-radius: 8px; padding: 8px 10px; resize: vertical }
+.acts { display: flex; flex-wrap: wrap; gap: 8px }
+video.player { width: 100%; max-width: 300px; aspect-ratio: 9 / 16; background: #000; border-radius: 10px; border: 2px solid var(--ink) }
+img.thumb { width: 150px; border-radius: 8px; border: 2px solid var(--ink); display: block }
+img.wide { width: 100%; border-radius: 8px; border: 2px solid var(--rule); display: block }
+ul.changes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
+ul.changes li { display: grid; grid-template-columns: 1.3em 1fr; overflow-wrap: anywhere }
+details summary { cursor: pointer; font-weight: 600 }
+details p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.keys { color: var(--soft); font-size: .84rem }
+.more { margin: 14px auto 0; display: block }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); max-width: min(92vw, 560px); background: var(--ink); color: var(--paper); border-radius: 10px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; z-index: 20 }
+.toast button { font: 600 .9rem var(--body); background: none; color: inherit; border: 0; text-decoration: underline; cursor: pointer }
+</style>
+
+<div class="page">
+  <header>
+    <div>
+      <h1>Idea Board Sketchy Business</h1>
+      <div class="sub">One turning point of one famous company per Short. Keep or drop each idea; kept ideas are made automatically.</div>
+    </div>
+    <div class="tabs" id="tabs" role="group" aria-label="Sections"></div>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search ideas" aria-label="Search ideas">
+      <button class="btn" id="modeBtn" type="button">Review one by one</button>
+    </div>
+  </header>
+  <div id="status" class="notice"><strong>Loading ideas…</strong>Connecting to the board's saved data.</div>
+  <div id="news" class="panel" hidden></div>
+  <div id="keptPanel" class="panel" hidden></div>
+  <div id="one" class="one" hidden></div>
+  <div id="list" class="list"></div>
+  <button class="btn more" id="moreBtn" type="button" hidden>Show more</button>
+</div>
+<div class="toast" id="toast" hidden><span id="toastText"></span><button type="button" id="undoBtn">Undo</button></div>
+
+<script>
+// Idea Board for the Sketchy Business channel. The data contract (collections ideas, jobs, meta; statuses; fields) is
+// described in ideas/IDEA_BOARD.md and ideas/AUTOMATION.md of ytanimationclaude/business-shorts-new.
+const CFG = {
+  prefix: "Sketchy Business",                    // job titles: "<prefix> · <job> <slug>"
+  startAt: 5, pipelineMax: 18, workingMax: 10,   // automatic builds: 5 kept start a batch; at most 18 until published, 10 being made
+  refillAt: 50, refillAdd: 50,                   // when 50 or fewer wait in To review, 50 new ideas are researched
+  pickupMin: 75, deadHours: 4, maxRestarts: 2
+};
+const WORKING = ["in_production", "voicing", "revising", "publishing"];
+const REVIEW = ["voice_review", "final_review"];
+const SECTIONS = [["new", "To review"], ["kept", "Kept"], ["working", "In production"], ["voice_review", "Approve voice"],
+  ["final_review", "Final check"], ["published", "Published"], ["dropped", "Dropped"], ["all", "All"]];
+const NAMES = { new: "To review", kept: "Kept", dropped: "Dropped", published: "Published", voice_review: "Approve voice", final_review: "Final check",
+  in_production: "Being made", voicing: "Recording the voice", revising: "Applying your changes", publishing: "Publishing" };
+const JOB_OF = { in_production: "build", voicing: "voice", revising: "revise", publishing: "publish" };
+const HARD_ERRORS = ["invalid_argument", "quota_exceeded", "revoked", "not_granted", "capability_disabled", "capability_removed", "transform_error"];
+
+const $ = (id) => document.getElementById(id);
+function h(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; }
+const now = () => new Date().toISOString();
+const ms = (iso) => Date.parse(iso || 0) || 0;
+const since = (iso) => Date.now() - ms(iso);
+const wait = (t) => new Promise((r) => setTimeout(r, t));
+const safeUrl = (u) => typeof u === "string" && (u.startsWith("https://") || u.startsWith("/_blob/"));
+function ago(iso) { const m = Math.max(0, Math.round(since(iso) / 60000)); return m < 60 ? m + " min ago" : m < 2880 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " days ago"; }
+
+let db = null, ideas = [], live = false, ready = false;
+let section = "new", search = "", oneByOne = false, limit = 60, lastTap = null;
+let learnDoc = null, learnLive = false, refillDoc = null, refillLive = false;
+const typed = new Map(), busy = new Set();
+
+/* ---------- store helpers ---------- */
+async function readIdea(id) { // the idea, null if missing, undefined if the read failed
+  try { const s = await db.doc("ideas/" + id).get(); return s.exists ? { id, ...s.data() } : null; } catch (e) { return undefined; }
+}
+async function readDoc(path) { try { const s = await db.doc(path).get(); return s.exists ? s.data() : {}; } catch (e) { return undefined; } }
+async function writeRetry(fn) {
+  let last = null;
+  for (let n = 0; n < 3; n++) {
+    try { await fn(); return null; } catch (e) { last = e || new Error("failed"); if (HARD_ERRORS.includes(last.code)) break; await wait(700 * (n + 1)); }
+  }
+  return last;
+}
+async function mergeMeta(path, patch) { // never replaces what a worker wrote there
+  try { await db.doc(path).update(patch); } catch (e) { if (e && e.code === "invalid_argument") await db.doc(path).set(patch); else throw e; }
+}
+const jobId = (line) => line.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+async function queueJob(title, line) {
+  const err = await writeRetry(() => db.doc("jobs/" + jobId(line)).set({ title, line, status: "queued", requested: now() }));
+  if (err) throw err;
+}
+// Is this idea's job already with the dispatcher? true / false / null (could not read)
+async function withDispatcher(i) {
+  const d = await readDoc("jobs/" + jobId(`job=${i.job} slug=${i.id}`));
+  if (d === undefined) return null;
+  if (d.status === "queued") return true;
+  if (d.status === "starting" && since(d.starting_at) < 3600e3) return true;
+  return d.status === "started" && ms(d.started) >= ms(i.job_requested) && since(d.started) < 3600e3;
+}
+
+/* ---------- toast and undo ---------- */
+let toastTimer = null;
+function toast(text, undoable) {
+  $("toastText").textContent = text; $("undoBtn").hidden = !undoable; $("toast").hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; }, 5000);
+}
+async function undo() {
+  if (!lastTap || !db) return;
+  const t = lastTap; lastTap = null; $("toast").hidden = true;
+  const cur = await readIdea(t.id);
+  if (cur === undefined) { lastTap = t; return toast("Undo failed. Try again.", false); }
+  if (!cur || cur.status !== t.to || cur.job) return toast("Too late to undo: Claude has already started it.", false);
+  try { await db.doc("ideas/" + t.id).update({ ...t.from, updated: now() }); } catch (e) { toast("Undo failed. Try again.", false); }
+}
+$("undoBtn").onclick = undo;
+
+/* ---------- the owner's decisions on an idea ---------- */
+async function decide(i, status, priority, message) {
+  if (!db) return;
+  const from = { status: i.status, priority: i.priority === true, decided: i.decided ?? null };
+  try {
+    // To review, Kept and Dropped never carry a job.
+    await db.doc("ideas/" + i.id).update({ status, priority, job: null, job_requested: null, decided: now(), updated: now() });
+    lastTap = { id: i.id, from, to: status }; toast(message, true);
+  } catch (e) {
+    toast(e && e.code === "invalid_argument" ? "Only the board's owner can change ideas." : "Not saved. Check your connection and try again.", false);
+  }
+  if (status !== "new") soon();
+}
+const keep = (i) => decide(i, "kept", false, "Kept");
+const star = (i) => decide(i, "kept", true, "Kept as priority");
+const drop = (i) => decide(i, "dropped", false, "Dropped");
+const back = (i) => decide(i, "new", false, "Back to review");
+
+/* ---------- starting jobs ---------- */
+async function startJob(i, patch, job) {
+  const full = { ...patch, job, job_requested: now(), updated: now(), worker: null, worker_started: null, heartbeat: null, progress: null, error: null, queue_failed: null };
+  if (await writeRetry(() => db.doc("ideas/" + i.id).update(full))) { toast("Not saved. Check your connection and try again.", false); return false; }
+  try {
+    await queueJob(`${CFG.prefix} · ${job} ${i.id}`, `job=${job} slug=${i.id}`);
+    toast("Queued: Claude starts on " + (i.title || i.id) + " at the next check (about every hour)", false);
+  } catch (e) {
+    try { await db.doc("ideas/" + i.id).update({ queue_failed: now() }); } catch (_) {}
+    toast("Saved, but not queued yet. It is retried automatically, or tap Retry.", false);
+  }
+  return true;
+}
+// A job the owner starts with a tap: read the idea again first, so a second device never starts it twice
+// (a second Approve voice would pay for a second take).
+async function ownerJob(i, allowed, patchOf, jobOf) {
+  const cur = await readIdea(i.id);
+  if (cur === undefined) { toast("Not saved. Check your connection and try again.", false); return false; }
+  if (!cur || !allowed.includes(cur.status)) { toast("Already changed, maybe on another device. The board now shows where it stands.", false); return false; }
+  return startJob(cur, patchOf(cur), jobOf(cur));
+}
+const approveVoice = (i) => ownerJob(i, ["voice_review"], () => ({ status: "voicing", voice_approved: now() }), () => "voice");
+const approvePublish = (i) => ownerJob(i, ["final_review"], () => ({ status: "publishing", publish_approved: now() }), () => "publish");
+const retry = (i) => ownerJob(i, WORKING.includes(i.status) ? [i.status] : [], () => ({ restarts: 0 }), (cur) => cur.job || JOB_OF[cur.status] || "build");
+async function askChanges(i, text) {
+  text = (text || "").trim();
+  if (!text) return toast("Write what should change first.", false);
+  const ok = await ownerJob(i, REVIEW, (cur) => ({ status: "revising", revise_from: cur.status,
+    feedback: [...(Array.isArray(cur.feedback) ? cur.feedback : []), { at: now(), stage: cur.status, text }] }), () => "revise");
+  if (ok) typed.delete("fb-" + i.id);
+  soon();
+}
+
+/* ---------- automatic runs (only on confirmed data, one tab at a time) ---------- */
+const TAB = "tab-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+let soonTimer = null, running = false, again = false, startNow = false, noLease = false, leaseMisses = 0, redo = null, redoDue = false;
+function soon() { clearTimeout(soonTimer); soonTimer = setTimeout(autoRun, 1500); }
+async function haveLease() {
+  if (noLease) return true;
+  const ref = db.doc("meta/autostart");
+  if (typeof ref.acquire !== "function") { noLease = true; return true; }
+  try {
+    const r = await ref.acquire({ holder: TAB, ttlMs: 60000 });
+    leaseMisses = 0;
+    if (r && r.acquired) return true;
+    const left = r && r.expiresAt ? ms(r.expiresAt) - Date.now() + 1000 : 30000;
+    setTimeout(soon, Math.min(70000, Math.max(2000, left || 30000)));
+    return false;
+  } catch (e) {
+    if (e && ["capability_removed", "capability_disabled", "transform_error", "invalid_argument"].includes(e.code)) { noLease = true; return true; }
+    setTimeout(soon, Math.min(600000, 60000 * 2 ** leaseMisses++));
+    return false;
+  }
+}
+const jobWaiting = (i) => !!(i && i.job && !i.error && WORKING.includes(i.status) && !i.worker_started);
+const notPickedUp = (i) => jobWaiting(i) && !i.queue_failed && (i.restarts || 0) < CFG.maxRestarts && i.job_requested && since(i.job_requested) > CFG.pickupMin * 60000;
+const keptReady = (i) => !!(i && i.status === "kept" && !i.job && !i.error);
+const keptOrder = (a, b) => (b.priority === true) - (a.priority === true) || String(a.decided || "").localeCompare(String(b.decided || ""));
+
+const feedbackSince = (t) => ideas.flatMap((i) => [
+  ...(Array.isArray(i.feedback) ? i.feedback : []).map((f) => f && f.at),
+  i.note && i.note_at ? i.note_at : null]).filter((at) => at && at > (t || ""));
+function learnCount(l) {
+  const fresh = feedbackSince(l.last_at);
+  if (!fresh.length || (l.running_since && since(l.running_since) < 3 * 3600e3)) return 0;
+  const oldest = Math.min(...fresh.map(ms));
+  return fresh.length >= 5 || Date.now() - oldest >= 20 * 3600e3 ? fresh.length : 0;
+}
+function refillWanted(r) {
+  if (ideas.filter((i) => i.status === "new").length > CFG.refillAt) return false;
+  return !(r.running_since && since(r.running_since) < 6 * 3600e3) && !(r.last_run && since(r.last_run) < 6 * 3600e3);
+}
+async function queueLearn() {
+  if (!learnLive || !learnDoc || !learnCount(learnDoc)) return;
+  const cur = await readDoc("meta/learn"); const n = cur === undefined ? 0 : learnCount(cur);
+  if (!n) return;
+  try { await mergeMeta("meta/learn", { running_since: now(), requested_notes: n }); await queueJob(`${CFG.prefix} · learn from feedback`, "job=learn"); }
+  catch (e) { try { await mergeMeta("meta/learn", { running_since: null }); } catch (_) {} }
+}
+async function queueRefill() {
+  if (!refillLive || !refillDoc || !refillWanted(refillDoc)) return;
+  const cur = await readDoc("meta/refill");
+  if (cur === undefined || !refillWanted(cur)) return;
+  try {
+    await mergeMeta("meta/refill", { running_since: now(), waiting_when_started: ideas.filter((i) => i.status === "new").length });
+    await queueJob(`${CFG.prefix} · new ideas`, `job=refill count=${CFG.refillAdd}`);
+    toast("Claude is researching " + CFG.refillAdd + " new ideas", false);
+  } catch (e) { try { await mergeMeta("meta/refill", { running_since: null }); } catch (_) {} }
+}
+async function autoRun() {
+  if (!db || !ready || !live) return;
+  if (running) { again = true; return; }
+  running = true;
+  try { await autoOnce(); } catch (e) { /* retried on the next run */ }
+  finally { running = false; if (again) { again = false; soon(); } }
+}
+async function autoOnce() {
+  if (!(await haveLease())) return;
+  await queueLearn();
+  await queueRefill();
+  // a job whose queue write failed is queued again at once
+  for (const s of ideas.filter((i) => jobWaiting(i) && i.queue_failed)) {
+    if (!(await haveLease())) return;
+    const i = await readIdea(s.id);
+    if (!jobWaiting(i) || !i.queue_failed) continue;
+    const taken = await withDispatcher(i);
+    if (taken === null) continue;
+    if (taken) { try { await db.doc("ideas/" + i.id).update({ queue_failed: null }); } catch (_) {} continue; }
+    await startJob(i, {}, i.job);
+  }
+  // a job nobody picked up is queued again, at most twice
+  for (const s of ideas.filter(notPickedUp)) {
+    if (!(await haveLease())) return;
+    const i = await readIdea(s.id);
+    if (!notPickedUp(i) || (await withDispatcher(i)) !== false) continue;
+    await startJob(i, { restarts: (i.restarts || 0) + 1 }, i.job);
+  }
+  // kept ideas: count from the store itself, another device may have moved ideas since the last snapshot
+  let all = ideas;
+  try { const q = await db.collection("ideas").get(); all = q.docs.map((d) => ({ id: d.id, ...d.data() })); } catch (_) {}
+  const kept = all.filter(keptReady).sort(keptOrder);
+  const forced = startNow, again1 = redoDue ? redo : null;
+  startNow = false; if (redoDue) { redoDue = false; redo = null; }
+  const pick = forced || kept.length >= CFG.startAt ? kept : again1 ? kept.filter((i) => again1.has(i.id)) : [];
+  if (!pick.length) { if (forced) toast("Nothing to start: no kept idea is ready (ideas marked Needs attention wait for you).", false); return; }
+  const inPipeline = all.filter((i) => WORKING.includes(i.status) || REVIEW.includes(i.status)).length;
+  const working = all.filter((i) => WORKING.includes(i.status)).length;
+  const room = Math.max(0, Math.min(CFG.pipelineMax - inPipeline, CFG.workingMax - working));
+  if (!room) { if (forced) toast(`No free place: ${inPipeline} of ${CFG.pipelineMax} in the pipeline, ${working} of ${CFG.workingMax} being made. It starts when one is done.`, false); return; }
+  let started = 0; const missed = [];
+  for (const s of pick) {
+    if (started >= room) break;
+    if (!(await haveLease())) return;
+    const i = await readIdea(s.id);
+    if (i === undefined) { missed.push(s.id); continue; }
+    if (!keptReady(i)) continue;
+    if (await startJob(i, { status: "in_production" }, "build")) started++; else missed.push(s.id);
+  }
+  if (missed.length && !again1) { redo = new Set(missed); setTimeout(() => { redoDue = true; soon(); }, 60000); }
+}
+
+/* ---------- drawing ---------- */
+const inSection = (i) => section === "all" || i.status === section || (section === "working" && WORKING.includes(i.status));
+function shownIdeas() {
+  const q = search.trim().toLowerCase();
+  const list = ideas.filter((i) => inSection(i) && (!q || [i.title, i.company, i.summary, i.hook, i.reveal, i.why, i.id].join(" ").toLowerCase().includes(q)));
+  if (section === "kept") return list.sort(keptOrder);
+  if (section === "new" || section === "all") return list.sort((a, b) => (a.rank ?? 9999) - (b.rank ?? 9999) || String(a.added || "").localeCompare(String(b.added || "")));
+  return list.sort((a, b) => String(b.updated || b.decided || "").localeCompare(String(a.updated || a.decided || "")));
+}
+function drawTabs() {
+  const box = $("tabs"); box.textContent = "";
+  for (const [key, label] of SECTIONS) {
+    const n = key === "all" ? ideas.length : key === "working" ? ideas.filter((i) => WORKING.includes(i.status)).length : ideas.filter((i) => i.status === key).length;
+    const b = h("button", "tab", label); b.type = "button"; b.setAttribute("aria-pressed", String(section === key)); b.append(h("b", null, n));
+    b.onclick = () => { section = key; limit = 60; if (key !== "new") setMode(false); draw(); };
+    box.append(b);
+  }
+}
+function fld(label, text, cls) { if (!text) return null; const d = h("div", "fld" + (cls ? " " + cls : "")); d.append(h("div", "lbl", label), h("p", null, text)); return d; }
+function link(text, url) { const a = h("a", null, text); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; }
+function picture(url, cls, alt) { const im = document.createElement("img"); im.src = url; im.className = cls; im.alt = alt; im.loading = "lazy"; return im; }
+function card(i, big) {
+  const c = h("article", "card" + (i.priority ? " starred" : ""));
+  const add = (...nodes) => { for (const n of nodes) if (n) c.append(n); };
+  const working = WORKING.includes(i.status), reviewing = REVIEW.includes(i.status);
+  if (i.status !== "new") {
+    const text = working && i.job && !i.worker_started ? (i.queue_failed ? "Not queued yet" : "Queued") : (i.priority && i.status === "kept" ? "★ " : "") + (NAMES[i.status] || i.status);
+    add(h("span", "badge " + (working ? "work" : i.status), text));
+  }
+  add(h("h2", null, i.title || i.id));
+  add(fld("What it's about", i.summary, "lead"), fld("Hook (first line)", i.hook), fld("Payoff (held for the end)", i.reveal), fld("Why it can work", i.why), fld("Careful", i.caution));
+  const meta = h("div", "meta");
+  if (i.company) meta.append(h("span", null, i.company));
+  if (safeUrl(i.source_url)) meta.append(link(i.source || "Source", i.source_url)); else if (i.source) meta.append(h("span", null, i.source));
+  if (i.seconds) meta.append(h("span", null, "~" + i.seconds + " s"));
+  if (i.branch) meta.append(h("span", null, "Branch: " + i.branch));
+  if (safeUrl(i.video_url)) meta.append(link("Watch on YouTube", i.video_url));
+  meta.append(h("span", null, i.id));
+  add(meta);
+  if (i.error) add(h("div", "alert", "Needs attention: " + i.error));
+  if (i.note && !["new", "kept", "dropped"].includes(i.status)) add(fld("Your note", i.note));
+  if (i.publish_at && (i.status === "publishing" || i.status === "published")) add(h("div", "meta", "Scheduled for " + i.publish_at + " (Central European time)"));
+  if (working) {
+    const where = i.worker_started ? "Claude started " + ago(i.worker_started)
+      : i.queue_failed ? "not queued yet: the board queues it again while it is open, or tap Retry"
+      : i.job_requested ? "queued " + ago(i.job_requested) + ", Claude picks it up at the next check (about every hour)" : "";
+    add(h("div", "meta", [NAMES[i.status], i.progress, where].filter(Boolean).join(" · ")));
+  }
+  if (safeUrl(i.preview_url) && (reviewing || i.status === "published")) {
+    const v = document.createElement("video"); v.src = i.preview_url; v.controls = true; v.playsInline = true; v.preload = "metadata"; v.className = "player"; add(v);
+  }
+  if (i.script_text && reviewing) { const d = h("details"); d.open = i.status === "voice_review" && !i.preview_url; d.append(h("summary", null, "Script"), h("p", null, i.script_text)); add(d); }
+  if (safeUrl(i.thumbnail_url) && (reviewing || i.status === "published")) { const b = h("div"); b.append(h("div", "lbl", "Thumbnail"), picture(i.thumbnail_url, "thumb", "Thumbnail for " + (i.title || i.id))); add(b); }
+  if (Array.isArray(i.changes) && i.changes.length && reviewing) {
+    const b = h("div", "box"); b.append(h("div", "lbl", "What changed in this version"));
+    const ul = h("ul", "changes");
+    for (const ch of i.changes) { const li = h("li"); li.append(h("span", null, ch.done ? "✓" : "✗"), h("span", null, String(ch.point || "") + (ch.how ? " → " + ch.how : "") + (ch.verified === false ? " (not checkable from stills)" : ""))); ul.append(li); }
+    b.append(ul);
+    if (safeUrl(i.compare_url)) b.append(h("div", "lbl", "Before / after"), picture(i.compare_url, "wide", "Before and after frames"));
+    add(b);
+  }
+  if (i.yt_title || i.yt_description || i.pinned_comment) {
+    const b = h("div", "box");
+    for (const f of [fld("YouTube title", i.yt_title), fld("Other titles", Array.isArray(i.title_options) ? i.title_options.join(" · ") : i.title_options), fld("Description", i.yt_description), fld("Pinned comment (paste it in YouTube Studio)", i.pinned_comment)]) if (f) b.append(f);
+    if (i.pinned_comment) {
+      const cp = h("button", "btn", "Copy pinned comment"); cp.type = "button"; cp.style.justifySelf = "start";
+      cp.onclick = async () => { try { await navigator.clipboard.writeText(String(i.pinned_comment)); toast("Copied", false); } catch (e) { toast("Couldn't copy here: select the text and copy it.", false); } };
+      b.append(cp);
+    }
+    add(b);
+  }
+  if (Array.isArray(i.feedback) && i.feedback.length) {
+    const d = h("details"); d.append(h("summary", null, "Your feedback (" + i.feedback.length + ")"));
+    for (const f of i.feedback) d.append(h("p", null, (f.stage === "final_review" ? "Final check" : "Voice draft") + ", " + new Date(f.at).toLocaleString() + ": " + f.text));
+    add(d);
+  }
+  if (["new", "kept", "dropped"].includes(i.status)) {
+    const ta = h("textarea"); ta.id = "note-" + i.id; ta.placeholder = "Note for Claude (optional): angle, change, why you dropped it";
+    ta.setAttribute("aria-label", "Note for " + (i.title || i.id)); ta.value = typed.has(ta.id) ? typed.get(ta.id) : (i.note || "");
+    ta.addEventListener("input", () => typed.set(ta.id, ta.value));
+    ta.addEventListener("change", async () => {
+      const v = ta.value;
+      try { await db.doc("ideas/" + i.id).update({ note: v, note_at: now(), updated: now() }); if (typed.get(ta.id) === v) typed.delete(ta.id); toast("Note saved", false); }
+      catch (e) { toast("Note not saved", false); }
+    });
+    if (!big || i.note || typed.has(ta.id)) add(ta);
+    else { const open = h("button", "btn", "Add a note"); open.type = "button"; open.style.justifySelf = "start"; open.onclick = () => { open.replaceWith(ta); ta.focus(); }; add(open); }
+  }
+  const acts = h("div", "acts");
+  const button = (label, cls, fn) => {
+    const b = h("button", "btn " + cls + (big ? " big" : ""), label); b.type = "button";
+    b.onclick = async () => { if (b.disabled) return; b.disabled = true; try { await once(i, fn); } finally { b.disabled = false; } };
+    acts.append(b);
+  };
+  if (reviewing) {
+    const ta = h("textarea"); ta.id = "fb-" + i.id; ta.setAttribute("aria-label", "Changes for " + (i.title || i.id));
+    ta.placeholder = "What should change? Video, drawings, voice, thumbnail, title, description or pinned comment. Timestamps help, e.g. 0:12 the sign is too small";
+    ta.value = typed.get(ta.id) || ""; ta.addEventListener("input", () => typed.set(ta.id, ta.value)); add(ta);
+    if (i.status === "voice_review") button("Approve voice", "keep", approveVoice); else button("Approve & publish", "keep", approvePublish);
+    button("Request changes", "", () => askChanges(i, ta.value));
+  } else if (working) {
+    const lastSign = Math.max(ms(i.worker_started), ms(i.heartbeat));
+    const stuck = i.error || i.queue_failed || (i.worker_started ? Date.now() - lastSign > CFG.deadHours * 3600e3 : i.job_requested && since(i.job_requested) > CFG.pickupMin * 60e3);
+    if (stuck) button("Retry", "", retry);
+  }
+  if (i.status === "new") { button("Keep", "keep", keep); button("★ Priority", "star", star); button("Drop", "drop", drop); }
+  else if (i.status === "kept") { button(i.priority ? "Remove ★" : "★ Priority", "star", i.priority ? keep : star); button("Drop", "drop", drop); button("Back to review", "", back); }
+  else if (i.status === "dropped") button("Restore", "", back);
+  if (acts.childNodes.length) add(acts);
+  return c;
+}
+async function once(i, fn) { if (busy.has(i.id)) return; busy.add(i.id); try { await fn(i); } finally { busy.delete(i.id); } }
+
+function drawNews() {
+  const p = $("news"), items = [];
+  if (learnDoc && learnDoc.last_summary && learnDoc.last_run && since(learnDoc.last_run) < 7 * 86400e3) items.push(["Learned from your feedback (" + ago(learnDoc.last_run) + ")", learnDoc.last_summary]);
+  if (refillDoc && refillDoc.running_since) items.push(["Researching new ideas", "Started " + ago(refillDoc.running_since) + ". They arrive in To review."]);
+  else if (refillDoc && refillDoc.last_summary && refillDoc.last_run && since(refillDoc.last_run) < 3 * 86400e3) items.push(["New ideas added (" + ago(refillDoc.last_run) + ")", refillDoc.last_summary]);
+  p.hidden = !items.length; p.textContent = "";
+  for (const [t, d] of items) p.append(h("strong", null, t), h("div", "sub", d));
+}
+function drawKeptPanel() {
+  const p = $("keptPanel"), kept = ideas.filter((i) => i.status === "kept");
+  p.hidden = section !== "kept" || !kept.length;
+  if (p.hidden) return;
+  p.textContent = "";
+  const waiting = kept.filter(keptReady).length, need = Math.max(0, CFG.startAt - waiting);
+  p.append(h("strong", null, "Automatic production is on"), h("div", "sub", need
+    ? `${waiting} kept. Claude starts making videos when ${CFG.startAt} are kept (${need} more), or tap Start now. Up to ${CFG.pipelineMax} videos in the pipeline until published, ${CFG.workingMax} being made at once. Drafts arrive in Approve voice.`
+    : `${waiting} kept ideas are waiting for a free place (up to ${CFG.pipelineMax} videos in the pipeline until published, ${CFG.workingMax} being made at once).`));
+  const go = h("button", "btn main", "Start now"); go.type = "button"; go.disabled = !waiting;
+  go.onclick = () => { startNow = true; clearTimeout(soonTimer); if (!ready || !live) toast("Still connecting: it starts as soon as the board is up to date.", false); autoRun(); };
+  p.append(go);
+}
+function drawOne() {
+  const box = $("one"); box.textContent = "";
+  const queue = shownIdeas();
+  if (!queue.length) { box.append(h("div", "notice", "Nothing left to review. New ideas appear here as soon as Claude adds them.")); delete box.dataset.id; return; }
+  box.append(h("div", "keys", `${queue.length} left to review · keys: K keep, P priority, D drop, U undo`), card(queue[0], true));
+  box.dataset.id = queue[0].id;
+}
+function setMode(on) { oneByOne = on; $("modeBtn").textContent = on ? "Show as list" : "Review one by one"; if (on) section = "new"; }
+function draw() {
+  const a = document.activeElement, keepId = a && a.tagName === "TEXTAREA" && a.id ? a.id : null, sel = keepId ? [a.selectionStart, a.selectionEnd] : null;
+  drawTabs(); drawKeptPanel(); drawNews();
+  $("one").hidden = !oneByOne; $("list").hidden = oneByOne;
+  if (oneByOne) { drawOne(); $("moreBtn").hidden = true; }
+  else {
+    const list = $("list"), v = shownIdeas(); list.textContent = "";
+    if (ready && !v.length) list.append(h("div", "notice", ideas.length ? "No ideas in this section." : "No ideas yet. They appear here as soon as Claude adds them."));
+    for (const i of v.slice(0, limit)) list.append(card(i, false));
+    $("moreBtn").hidden = v.length <= limit;
+  }
+  if (keepId) { const n = document.getElementById(keepId); if (n && n !== a) { n.focus(); try { n.setSelectionRange(sel[0], sel[1]); } catch (_) {} } }
+}
+function say(title, text) { const s = $("status"); s.hidden = !title; s.textContent = ""; if (title) s.append(h("strong", null, title), text || ""); }
+
+$("modeBtn").onclick = () => { setMode(!oneByOne); draw(); };
+$("search").addEventListener("input", (e) => { search = e.target.value; limit = 60; draw(); });
+$("moreBtn").onclick = () => { limit += 60; draw(); };
+document.addEventListener("keydown", (e) => {
+  if (!oneByOne || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select")) return;
+  const k = e.key.toLowerCase();
+  if (k === "u") return undo();
+  const i = ideas.find((x) => x.id === $("one").dataset.id);
+  if (!i) return;
+  if (k === "k") once(i, keep); else if (k === "p") once(i, star); else if (k === "d") once(i, drop);
+});
+
+draw();
+(async () => {
+  db = window.claude && window.claude.use ? await window.claude.use("db") : null;
+  if (!db) return say("The board can't load its data here.", "Open it in Claude while signed in to the account that owns it.");
+  const slow = setTimeout(() => say("Still connecting…", "The saved ideas haven't arrived yet. They will show up here as soon as they do."), 10000);
+  let keptCount = -1;
+  db.collection("ideas").onSnapshot((snap) => {
+    ideas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const wasLive = live;
+    live = !snap.metadata.fromCache; // automatic starts never run on a copy saved on an earlier visit
+    if (live) {
+      const first = !ready; ready = true; clearTimeout(slow); say(null);
+      const n = ideas.filter(keptReady).length;
+      if (first || !wasLive || n !== keptCount) soon();
+      keptCount = n;
+    }
+    draw();
+  }, (e) => { live = false; clearTimeout(slow); say("The board stopped updating.", "Reload the page to reconnect. (" + (e && e.code) + ")"); });
+  db.doc("meta/refill").onSnapshot((s) => { const was = refillLive; refillDoc = s.exists ? s.data() : {}; refillLive = !s.metadata.fromCache; draw(); if (refillLive && !was) soon(); }, () => { refillLive = false; });
+  db.doc("meta/learn").onSnapshot((s) => { const was = learnLive; learnDoc = s.exists ? s.data() : {}; learnLive = !s.metadata.fromCache; draw(); if (learnLive && !was) soon(); }, () => { learnLive = false; });
+})();
+</script>

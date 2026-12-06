@@ -1,0 +1,40 @@
+name: Publish videos
+
+# Uploads approved videos (videos/<slug>/post.json with "approved": true) to YouTube.
+# YouTube itself releases each video at its publish_at time.
+on:
+  push:
+    branches: [main]
+    paths: ["videos/*/post.json"]
+  schedule:
+    - cron: "23 */6 * * *"   # catches a thumbnail YouTube had not finished processing, and failed uploads
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "run = publish what is due; verify = show the connected channel; uploads = list the channel's videos"
+        type: choice
+        options: [run, verify, uploads]
+        default: run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.event.inputs.mode == 'uploads' && format('publish-uploads-{0}', github.run_id) || 'publish' }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Publish
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MODE: ${{ github.event.inputs.mode || 'run' }}
+        run: python3 publish/publish.py "$MODE"

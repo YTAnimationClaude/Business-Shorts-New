@@ -1,6 +1,6 @@
 # Brief for a scene builder (human or subagent)
 
-You are drawing and animating shots for a Napkin Empires Short. Read these first, in this order:
+You are drawing and animating shots for a Sketchy Business Short. Read these first, in this order:
 `docs/STYLE.md`, `docs/ENGINE.md`, `engine/core.js`, `engine/character.js`, `engine/props/basics.js`,
 the video's `script.json`, `cast.js` and `dev_example.js`. To see the look we are echoing (not copying), pull a
 few frames from `reference/*.mp4` with ffmpeg and look at them: note the thick outlines, the drawn sets with
