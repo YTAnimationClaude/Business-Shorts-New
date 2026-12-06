@@ -46,8 +46,8 @@ export function waves(t = 0, { y = 0, depth = 900, amp = 34, len = 220, speed = 
 }
 
 // Small wooden boat with a mast and a flag. Origin = keel (bottom centre of the hull).
-// hole: show a leak hole with water spurting (0..1 strength), patch: svg drawn over the hole (e.g. a folded cheque).
-export function boat({ w = 420, hull = '#a8643f', hullDark = '#7c4529', flag = '', flagColor = '#76b82a', flagWave = 0, hole = 0, patch = '', t = 0 } = {}) {
+// hole: show a leak hole (at holeX, holeY) with water spurting (0..1 strength), patch: svg drawn over the hole (e.g. a folded cheque).
+export function boat({ w = 420, hull = '#a8643f', hullDark = '#7c4529', flag = '', flagColor = '#76b82a', flagWave = 0, hole = 0, holeX, holeY = -56, patch = '', t = 0 } = {}) {
   let s = '';
   // mast + flag
   s += line(0, -110, 0, -440, { sw: 9 });
@@ -59,7 +59,7 @@ export function boat({ w = 420, hull = '#a8643f', hullDark = '#7c4529', flag = '
   s += path(`M${-w / 2 + 6},-120 L${w / 2 + 26},-130 L${w / 2 + 22},-108 L${-w / 2 + 6},-98 Z`, { fill: hullDark, sw: 5 });
   for (const k of [-60, -34]) s += path(`M${-w / 2 + 20},${k} Q0,${k + 10} ${w / 2 - 10},${k - 6}`, { sw: 4, op: 0.35 });
   // leak
-  const hx = w * 0.1, hy = -56;
+  const hx = holeX ?? w * 0.1, hy = holeY;
   if (hole > 0 && !patch) {
     s += ellipse(hx, hy, 20, 14, { fill: '#1c1b22', sw: 4 });
     const sp = 1 + Math.sin(t * 20) * 0.15;

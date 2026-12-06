@@ -192,7 +192,7 @@ export function crtMonitor({ w = 380, h = 320, color = '#e3d8bd', screen = '', o
   s += rect(gx, gy, sw, sh, { fill: mix(glass, lit, on), r: 26, sw: 6 });
   if (screen) s += cdef + at({ clip: cid }, at({ x: 0, y: cy - 8 }, screen));
   // scanlines + glare
-  s += at({ clip: cid }, Array.from({ length: Math.floor(sh / 10) }, (_, i) => line(gx, gy + i * 10 + 5, gx + sw, gy + i * 10 + 5, { stroke: 'rgba(0,0,0,0.12)', sw: 2 })).join(''));
+  s += at({ clip: cid }, Array.from({ length: Math.floor(sh / 10) }, (_, i) => line(gx, gy + i * 10 + 5, gx + sw, gy + i * 10 + 5, { stroke: 'rgba(0,0,0,0.06)', sw: 2 })).join(''));
   s += flat(`M${gx + 18},${gy + 16} L${gx + sw * 0.42},${gy + 16} L${gx + 18},${gy + sh * 0.5} Z`, 'rgba(255,255,255,0.09)');
   s += rect(gx, gy, sw, sh, { r: 26, sw: 6 });
   // controls under the glass

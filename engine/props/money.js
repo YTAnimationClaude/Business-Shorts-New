@@ -203,11 +203,11 @@ export function tallyBoard({ value = 0, digits = 7, label = 'UNITS SOLD', w = 76
   const total = [...str].reduce((a, ch) => a + widthOf(ch) + gap, -gap);
   let x = -total / 2;
   [...str].forEach((ch, i) => {
-    if (ch === ',') { s += text(',', x + comma / 2, 76, { size: 90, font: 'marker', fill: '#fff' }); x += comma + gap; return; }
-    const lead = str.slice(0, i).replace(/[,0]/g, '') === '' && ch === '0' && i < str.length - 1;
+    const lead = str.slice(0, i + 1).replace(/[,0]/g, '') === '' && i < str.length - 1;   // leading zeros stay blank
+    if (ch === ',') { if (!lead) s += text(',', x + comma / 2, 76, { size: 90, font: 'marker', fill: '#fff' }); x += comma + gap; return; }
     s += rect(x, -30, cw, 116, { fill: '#fbf8f0', r: 10, sw: 5 });
     const jig = roll ? Math.sin(roll * 40 + i) * 10 * clamp((i - str.length + 6) / 6) : 0;
-    s += text(ch, x + cw / 2, 58 + jig, { size: 92, font: 'marker', fill: lead ? C.grey2 : INK });
+    if (!lead) s += text(ch, x + cw / 2, 58 + jig, { size: 92, font: 'marker', fill: INK });
     s += line(x + 6, 28, x + cw - 6, 28, { sw: 3, op: 0.35 });
     x += cw + gap;
   });

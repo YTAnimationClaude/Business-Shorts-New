@@ -102,7 +102,7 @@ export function nameplate(str = 'NAME', { w = 300, size = 42, sub = '', face = '
 // Green-shaded banker's lamp. Origin = base centre. on: 0..1 light.
 export function deskLamp({ on = 1, shade = '#2f6b47' } = {}) {
   let s = '';
-  if (on > 0) s += `<ellipse cx="0" cy="-150" rx="190" ry="110" fill="#ffe7a0" opacity="${0.35 * on}" filter="url(#glow)"/>`;
+  if (on > 0) s += flat('M-104,-140 L104,-140 L170,40 L-170,40 Z', '#ffe7a0', 0.16 * on);
   s += ellipse(0, -6, 62, 14, { fill: '#c8a24a', sw: 5 }) + rect(-8, -150, 16, 146, { fill: '#c8a24a', sw: 5 });
   s += path('M-110,-150 Q-100,-206 0,-210 Q100,-206 110,-150 Z', { fill: shade });
   s += path('M-96,-160 Q0,-150 96,-160', { sw: 3, stroke: 'rgba(255,255,255,0.35)' });
@@ -122,12 +122,12 @@ export function deskPhone({ color = '#3a3942', lifted = 0 } = {}) {
 }
 
 // High-backed leather executive chair, drawn BEHIND a seated character. Origin = the sitter's origin (floor between the feet).
-export function execChair({ color = '#2c2b35', stud = '#c8a24a' } = {}) {
-  let s = path('M-150,-170 L-138,-500 Q-130,-560 -60,-566 L60,-566 Q130,-560 138,-500 L150,-170 Z', { fill: color });
-  s += path('M-104,-200 L-96,-490 Q-90,-530 -40,-532 L40,-532 Q90,-530 96,-490 L104,-200 Z', { stroke: 'rgba(255,255,255,0.12)', sw: 5 });
-  for (let i = 0; i < 7; i++) { s += circle(-128 + i * 0 , -500 + i * 50, 4, { fill: stud, stroke: 'none' }) + circle(128, -500 + i * 50, 4, { fill: stud, stroke: 'none' }); }
+export function execChair({ color = '#2c2b35', stud = '#c8a24a', top = 520 } = {}) {
+  let s = path(`M-126,-170 L-118,-${top - 50} Q-112,-${top} -50,-${top + 4} L50,-${top + 4} Q112,-${top} 118,-${top - 50} L126,-170 Z`, { fill: color });
+  s += path(`M-90,-200 L-84,-${top - 60} Q-78,-${top - 26} -36,-${top - 24} L36,-${top - 24} Q78,-${top - 26} 84,-${top - 60} L90,-200 Z`, { stroke: 'rgba(255,255,255,0.12)', sw: 5 });
+  for (let y = top - 50; y > 200; y -= 50) s += circle(-108, -y, 4, { fill: stud, stroke: 'none' }) + circle(108, -y, 4, { fill: stud, stroke: 'none' });
   // armrests
-  s += rect(-200, -200, 70, 40, { fill: color, r: 16 }) + rect(130, -200, 70, 40, { fill: color, r: 16 });
+  s += rect(-176, -200, 64, 40, { fill: color, r: 16 }) + rect(112, -200, 64, 40, { fill: color, r: 16 });
   return s;
 }
 
@@ -164,20 +164,21 @@ export function rug(w = 800, h = 160, { color = '#8a3a34', border = '#d9b25a', i
   return s;
 }
 
-// Grand double door with a hand-lettered sign plaque above and an optional brass plate beside it.
-// Origin = floor centre of the doorway. open: 0..1 (the right leaf swings inward, light spills out).
-export function execDoor({ w = 420, h = 760, open = 0, sign = '', plate = '', leaf = '#6e3f26', leafDark = '#5a311d', casing = '#4a2a18', light = '#ffe9a8', signFill = '#2c2b35', signInk = '#e8c46a' } = {}) {
+// Grand double door with a hand-lettered sign plaque above and an optional brass name plate on the fixed leaf.
+// Origin = floor centre of the doorway. open: 0..1 (one leaf swings inward and light spills out); swing: -1 the
+// left leaf opens, 1 the right leaf opens.
+export function execDoor({ w = 420, h = 760, open = 0, swing = -1, sign = '', plate = '', leaf = '#6e3f26', leafDark = '#5a311d', casing = '#4a2a18', light = '#ffe9a8', signFill = '#2c2b35', signInk = '#e8c46a' } = {}) {
   const hw = w / 2;
   let s = '';
   // casing + cornice
   s += rect(-hw - 46, -h - 40, w + 92, h + 40, { fill: casing });
   s += rect(-hw - 70, -h - 78, w + 140, 42, { fill: casing, r: 4 }) + rect(-hw - 56, -h - 96, w + 112, 22, { fill: leafDark, r: 4 });
   // opening (light behind)
-  s += rect(-hw, -h, w, h, { fill: lerp(0, 1, open) > 0 ? light : '#2a2932' });
-  if (open > 0) s += `<rect x="${-hw}" y="${-h}" width="${w}" height="${h}" fill="#fff" opacity="${0.5 * open}" filter="url(#soft)"/>`;
-  // a leaf drawn through a bilinear map: (u across 0..1 from hinge, v 0..1 from top)
-  const drawLeaf = (hx, dir, ang) => {
-    const lw = hw, cw = Math.cos(ang) * lw, shrink = Math.sin(ang) * 0.09 * h;
+  s += rect(-hw, -h, w, h, { fill: open > 0 ? light : '#2a2932' });
+  if (open > 0) s += `<rect x="${-hw}" y="${-h}" width="${w}" height="${h}" fill="#fff" opacity="${0.6 * open}" filter="url(#soft)"/>`;
+  // a leaf drawn through a bilinear map: (u across 0..1 from the hinge, v 0..1 from the top)
+  const drawLeaf = (hx, dir, ang, plateText) => {
+    const cw = Math.cos(ang) * hw, shrink = Math.sin(ang) * 0.09 * h;
     const P = (u, v) => [hx + dir * u * cw, lerp(-h + u * shrink, -u * shrink * 0.6, v)];
     const quad = (u0, v0, u1, v1) => [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
     let o = poly(quad(0, 0, 1, 1), { fill: ang > 0.05 ? leafDark : leaf });
@@ -187,30 +188,37 @@ export function execDoor({ w = 420, h = 760, open = 0, sign = '', plate = '', le
     }
     const hp = P(0.86, 0.52);
     o += circle(hp[0], hp[1], 13, { fill: '#d9b25a', sw: 5 }) + rect(hp[0] - 6, hp[1] - 4, 12, 34, { fill: '#d9b25a', sw: 4, r: 4 });
+    if (plateText) {
+      const c = P(0.5, 0.36), pw = hw - 30, lines = plateText.split('\n');
+      o += rect(c[0] - pw / 2, c[1] - 30 - lines.length * 22, pw, 60 + lines.length * 44 - 30, { fill: '#d9b25a', r: 6, sw: 5 });
+      o += textBlock(plateText, c[0], c[1] + 6, { size: 40, font: 'print', lh: 1.0 });
+    }
     return o;
   };
-  s += drawLeaf(-hw, 1, 0);
-  s += drawLeaf(hw, -1, open * 1.25);
+  s += drawLeaf(-hw, 1, swing < 0 ? open * 1.25 : 0, swing > 0 ? '' : '');
+  s += drawLeaf(hw, -1, swing > 0 ? open * 1.25 : 0, '');
+  if (plate) { // plate on the leaf that stays shut
+    const cx = swing < 0 ? hw / 2 : -hw / 2, lines = plate.split('\n'), pw = hw - 34, ph = lines.length * 44 + 26;
+    s += rect(cx - pw / 2, -h * 0.68 - ph / 2, pw, ph, { fill: '#d9b25a', r: 6, sw: 5 }) + textBlock(plate, cx, -h * 0.68 + 14, { size: 40, font: 'print', lh: 1.0 });
+  }
   // threshold
   s += rect(-hw - 50, -8, w + 100, 16, { fill: leafDark, r: 4 });
   if (sign) {
     const sw = Math.max(260, sign.length * 70 + 90);
+    s += line(-sw / 2 + 40, -h - 230, -sw / 2 + 30, -h - 96, { sw: 4 }) + line(sw / 2 - 40, -h - 230, sw / 2 - 30, -h - 96, { sw: 4 });
     s += rect(-sw / 2, -h - 230, sw, 120, { fill: signFill, r: 10 }) + rect(-sw / 2 + 12, -h - 218, sw - 24, 96, { stroke: signInk, sw: 4, r: 6 });
     s += text(sign, 0, -h - 142, { size: 82, font: 'print', fill: signInk, ls: 10, weight: 700 });
-    s += line(-sw / 2 + 40, -h - 230, -sw / 2 + 30, -h - 96, { sw: 4 }) + line(sw / 2 - 40, -h - 230, sw / 2 - 30, -h - 96, { sw: 4 });
-  }
-  if (plate) {
-    const pw = Math.max(170, plate.length * 21 + 40);
-    s += rect(-hw - 46 - pw - 26, -h * 0.66, pw, 70, { fill: '#d9b25a', r: 6, sw: 5 }) + text(plate, -hw - 46 - 26 - pw / 2, -h * 0.66 + 48, { size: 40, font: 'print' });
   }
   return s;
 }
 
 // Light spilling from a doorway onto the floor. Origin = floor centre of the doorway; spreads toward the viewer.
-export function lightSpill(w = 420, len = 520, { open = 1, color = '#ffe9a8' } = {}) {
+// The lit opening runs from x0 to x1 (default the whole doorway); the patch fans out by `spread` over `len`.
+export function lightSpill(w = 420, len = 520, { open = 1, color = '#ffe9a8', x0 = -w / 2, x1 = w / 2, spread = 0.45 } = {}) {
   if (open <= 0) return '';
-  return flat(`M${-w / 2},0 L${w / 2},0 L${w / 2 + len * 0.55},${len} L${-w / 2 - len * 0.2},${len} Z`, color, 0.55 * open) +
-    `<ellipse cx="0" cy="${-200}" rx="${w * 0.9}" ry="420" fill="${color}" opacity="${0.35 * open}" filter="url(#glow)"/>`;
+  const c = (x0 + x1) / 2;
+  return flat(`M${x0},0 L${x1},0 L${x1 + (x1 - c) * spread * 2 + len * 0.15},${len} L${x0 - (c - x0) * spread * 2 - len * 0.15},${len} Z`, color, 0.42 * open) +
+    `<ellipse cx="${c}" cy="${-120}" rx="${(x1 - x0) * 1.2}" ry="380" fill="${color}" opacity="${0.3 * open}" filter="url(#glow)"/>`;
 }
 
 // Wall sconce lamp. Origin = wall mount centre.
@@ -245,9 +253,9 @@ export function officeChair({ color = '#3a3942', back = true } = {}) {
 
 // Simple office work desk with an optional CRT, keyboard, papers and a mug. Origin = centre of the top's front edge.
 // Draw OVER a seated character. monitorSide: -1 left, 1 right, 0 none.
-export function workDesk({ w = 360, h = 180, top = '#d8c7a6', front = '#b8a586', monitorSide = 1, screen = '#2f6f8f', mess = 1, seed = 1, empty = false } = {}) {
+export function workDesk({ w = 360, h = 180, top = '#d8c7a6', front = '#b8a586', monitorSide = 1, monitorW = 150, screen = '#2f6f8f', mess = 1, seed = 1, empty = false } = {}) {
   let s = path(`M${-w / 2 + 14},-40 L${w / 2 - 14},-40 L${w / 2 + 12},0 L${-w / 2 - 12},0 Z`, { fill: top, sw: 6 });
-  if (monitorSide) s += at({ x: monitorSide * w * 0.27, y: -22 }, crtMonitor({ w: 150, screen, on: !empty }));
+  if (monitorSide) s += at({ x: monitorSide * w * 0.3, y: -22 }, crtMonitor({ w: monitorW, screen, on: !empty }));
   if (mess > 0) {
     s += at({ x: -monitorSide * w * 0.08, y: -20, r: -6 + rnd(seed) * 12 }, rect(-46, -14, 92, 22, { fill: '#fffdf6', sw: 4 }));
     if (rnd(seed + 1) > 0.4) s += at({ x: -monitorSide * w * 0.36, y: -14, s: 0.42 }, path('M38,-58 C70,-58 70,-18 38,-18', { sw: 9 }) + path('M-40,-78 L40,-78 L34,0 L-34,0 Z', { fill: ['#fbf8f0', C.red, C.yellow][seed % 3] }));
