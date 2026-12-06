@@ -11,7 +11,7 @@ the owner's other channel boards (same stages, buttons, fields and job queue), w
 - `ideas/AUTOMATION.md`: the automatic jobs (build, revise, voice, publish, learn, refill, check).
 - `ideas/DISPATCHER.md`: how jobs get started.
 - `ideas/idea-board.html`: the page. To change it, edit the file and publish it with the Artifact tool, `url` =
-  the board's url (read the artifact first in a new session), without changing `capabilities` (`{"db": {}}`).
+  the board's url (read the artifact first in a new session), without changing `capabilities` (`{"db": {}, "assets": {}}`; `assets` lets workers upload review videos and thumbnails).
 
 ## The data
 
