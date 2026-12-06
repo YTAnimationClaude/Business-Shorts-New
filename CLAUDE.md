@@ -61,3 +61,9 @@ No stock assets, no footage, no real logos.
   fixes, final assembly) is done by the main session, which runs on Fable 5.2, not handed to subagents.
   Subagents, when used at all, still run on Opus 5.5 at high effort (standing rule 3). Ask the owner if a
   future session needs this settled differently.
+- On the revised cut (straight captions, detailed rig, line arms without hands) the owner said: "i like this
+  look". Treat this look as the channel's approved style. It is not the final approval of video 001 and not a
+  yes to ElevenLabs credits.
+- The owner then asked for an Idea Board for this channel "just like the others", to be built in a separate
+  session. That replaces the first brief's "no idea boards" line for this channel. Publishing and schedules
+  are still only done when the owner asks for them.
