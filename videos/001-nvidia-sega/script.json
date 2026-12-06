@@ -1,0 +1,65 @@
+{
+ "title": "How Sega Saved Nvidia",
+ "voice": "am_michael",
+ "speed": 1.25,
+ "lines": [
+  {
+   "id": "L1",
+   "text": "The first *five-trillion-dollar* company was once saved... by *Sega*.",
+   "say": "The first five trillion dollar company, was once saved... by Sega.",
+   "gap": 0.22
+  },
+  {
+   "id": "L2",
+   "text": "In *1993,* three engineers planned Nvidia in a *Denny's* booth.",
+   "say": "In nineteen ninety-three, three engineers planned Nvidia in a Denny's booth.",
+   "gap": 0.18
+  },
+  {
+   "id": "L3",
+   "text": "Their first chip drew 3D with *curved* *squares.* Then Microsoft chose *triangles,* and everyone followed.",
+   "say": "Their first chip drew three D with curved squares. Then Microsoft chose triangles, and everyone followed.",
+   "gap": 0.18
+  },
+  {
+   "id": "L4",
+   "text": "It *flopped.* Worse: *Sega* had hired them to build its next console's chip. Same *doomed* design.",
+   "gap": 0.2
+  },
+  {
+   "id": "L5",
+   "text": "So Jensen Huang did something *crazy.* He told Sega: our chip *won't* *work.* Find another partner.",
+   "gap": 0.12
+  },
+  {
+   "id": "L6",
+   "text": "But *pay* *us* anyway, or we *die.*",
+   "gap": 0.3
+  },
+  {
+   "id": "L7",
+   "text": "And Sega's Shoichiro Irimajiri said... *yes.* *Five* *million* dollars, for a piece of a *sinking* company.",
+   "gap": 0.2
+  },
+  {
+   "id": "L8",
+   "text": "That bought *six* *months.* Nvidia cut over *half* its staff, and bet the rest on *one* last chip.",
+   "gap": 0.2
+  },
+  {
+   "id": "L9",
+   "text": "It launched with about *one* *month* of payroll left... and sold a *million* in four months.",
+   "gap": 0.22
+  },
+  {
+   "id": "L10",
+   "text": "For decades, Jensen opened meetings with one line: \"We're *thirty* *days* from going out of business.\" Because he never forgot that...",
+   "say": "For decades, Jensen opened meetings with one line: We're thirty days from going out of business. Because he never forgot that...",
+   "gap": 0.0
+  }
+ ],
+ "pronounce": {
+  "Shoichiro": "ʃoʊˈiːtʃɪɹoʊ",
+  "Irimajiri": "ˌɪɹimɑːdʒˈɪɹi"
+ }
+}

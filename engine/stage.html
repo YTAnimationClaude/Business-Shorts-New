@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Caveat'; src: url('fonts/Caveat.ttf'); font-weight: 400 700; }
+  @font-face { font-family: 'Caveat Brush'; src: url('fonts/CaveatBrush-Regular.ttf'); }
+  @font-face { font-family: 'Patrick Hand'; src: url('fonts/PatrickHand-Regular.ttf'); }
+  @font-face { font-family: 'Kalam'; src: url('fonts/Kalam-Bold.ttf'); font-weight: 700; }
+  @font-face { font-family: 'Permanent Marker'; src: url('fonts/PermanentMarker-Regular.ttf'); }
+  html, body { margin: 0; background: #111; overflow: hidden; }
+  svg { display: block; width: 1080px; height: 1920px; }
+  text { font-kerning: normal; }
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <radialGradient id="vignette" cx="50%" cy="46%" r="75%">
+      <stop offset="62%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.26"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.9 0.9 0.9 0 -0.75"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+  </defs>
+  <g id="root"></g>
+</svg>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const dir = q.get('video');                       // e.g. videos/001-nvidia-sega
+  const mod = await import(`/${dir}/${q.get('entry') || 'video.js'}?v=${Date.now()}`);
+  const { estimateTimings } = await import('/engine/video.js');
+  const script = await (await fetch(`/${dir}/script.json?v=${Date.now()}`)).json();
+  let timings = null;
+  try { const r = await fetch(`/${dir}/build/timings.json?v=${Date.now()}`); if (r.ok) timings = await r.json(); } catch (e) { timings = null; }
+  if (!timings) timings = estimateTimings(script);
+  const video = mod.default({ script, timings });
+  for (const f of ['Caveat', 'Caveat Brush', 'Patrick Hand', 'Kalam', 'Permanent Marker']) await document.fonts.load(`700 40px "${f}"`);
+  await document.fonts.load(`400 40px "Caveat"`);
+  await document.fonts.ready;
+  const root = document.getElementById('root');
+  window.__meta = { fps: video.fps, frames: video.frames, duration: video.duration, cues: video.cues, scenes: video.scenes.map(s => ({ id: s.id, from: s.from, to: s.to })) };
+  window.renderFrame = (f) => { root.innerHTML = video.frame(f); return true; };
+  window.renderTime = (t) => { root.innerHTML = video.at(t); return true; };
+  window.renderFrame(0);
+  window.__ready = true;
+</script>
+</body>
+</html>
