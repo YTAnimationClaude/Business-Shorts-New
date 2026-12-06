@@ -9,4 +9,4 @@
 - **Build:** `tools/build.sh videos/001-nvidia-sega`
 
 Shots: hookTop, hookCliff (bookends.js) · diner, nv1, triangles, flop, segaDeal, doomed (origin.js) ·
-crazy, confess, payus, silence, yes, lifeline, sixMonths, lastChip (rescue.js) · payroll, million, motto, loop (bookends.js).
+crazy, confess, payus, silence, yes, lifeline, sixMonths, layoffs, lastChip (rescue.js) · payroll, million, motto, loop (bookends.js).

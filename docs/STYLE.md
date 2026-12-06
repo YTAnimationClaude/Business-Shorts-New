@@ -10,7 +10,7 @@ the references, and no real logos are reproduced.
 | Zone | Pixels | Rule |
 |---|---|---|
 | Action zone | x 65-1015, y 300-1180 | Faces, speech bubbles, labels and the key prop live here. |
-| Caption band | y 1215-1390 (centre y 1300) | Reserved for narration captions. Keep it calm: floor, desk front, a table top. No faces or lettering. |
+| Caption band | y 1215-1390 (centre x 500, y 1300, at most 790 px wide) | Reserved for narration captions. Keep it calm: floor, desk front, a table top. No faces or lettering. |
 | Shorts UI | y > 1500, x > 890 (lower right), y < 290 | Covered by YouTube's interface. Background art only. |
 
 Fill the whole frame with the set: ceiling or wall at the top, floor or furniture at the bottom. Never

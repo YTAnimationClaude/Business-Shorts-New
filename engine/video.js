@@ -53,7 +53,9 @@ export function buildCaptions(script, timings, opt = {}) {
       const word = { text: w.w.replace(/\*/g, ''), start: w.start, end: w.end, hi: !!(emph[l.id] && emph[l.id][i]) };
       const chars = cur.reduce((a, x) => a + x.text.length + 1, 0) + word.text.length;
       const gap = cur.length ? w.start - cur[cur.length - 1].end : 0;
-      if (cur.length && (cur.length >= o.maxWords || chars > o.maxChars || gap > 0.32)) flush();
+      const pairStart = word.hi && emph[l.id] && emph[l.id][i + 1] && !(cur.length && cur[cur.length - 1].hi);   // first of two highlighted words
+      const pairEnd = word.hi && cur.length && cur[cur.length - 1].hi;                                               // keep highlighted pairs together
+      if (cur.length && !pairEnd && (cur.length >= o.maxWords || chars > o.maxChars || gap > 0.32 || (pairStart && cur.length >= 2))) flush();
       cur.push(word);
       if (/[.,:;?!…]["']?$/.test(word.text)) flush();
     });

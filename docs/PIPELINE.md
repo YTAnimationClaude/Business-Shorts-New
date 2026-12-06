@@ -40,7 +40,11 @@ node tools/render.cjs videos/<id> --range 27-33                          motion 
 Look at the frames, not at the code. Check: first frame works as a poster; every shot reads in half a
 second; nothing important in the caption band or under the Shorts UI; characters alive; events land on
 the words; consistent line weight and palette across builders; last frame equals first frame.
-Have a fresh reviewer subagent watch stills of the full video and list problems, then fix them.
+After the first full build, have a fresh reviewer subagent (one that built nothing) go through the MP4 with
+ffmpeg frame grabs: frame 0 as a poster, contact sheets at 3 fps, a frame after every cut, consecutive
+frames of the fastest moments, last frame against first, Shorts UI zones, on-screen text against
+`SOURCES.md`. Send its must-fix list back to the builders (they keep their context if you message them
+again), rebuild, and look once more yourself.
 
 ## 5. Build
 

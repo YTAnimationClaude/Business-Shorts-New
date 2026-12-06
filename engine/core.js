@@ -104,6 +104,11 @@ export function cam(o, ...kids) {
   const z = o.zoom ?? 1, fx = o.fx ?? W / 2, fy = o.fy ?? H / 2;
   return `<g transform="translate(${n(W / 2 + (o.dx || 0))} ${n(H / 2 + (o.dy || 0))}) rotate(${n(o.rot || 0)}) scale(${n(z)}) translate(${n(-fx)} ${n(-fy)})">${kids.join('')}</g>`;
 }
+// zoom about a point without moving it (a push-in that keeps the subject where it is)
+export function zoomAt(o, ...kids) {
+  const z = o.zoom ?? 1, fx = o.fx ?? W / 2, fy = o.fy ?? H / 2;
+  return `<g transform="translate(${n(fx)} ${n(fy)}) rotate(${n(o.rot || 0)}) scale(${n(z)}) translate(${n(-fx)} ${n(-fy)})">${kids.join('')}</g>`;
+}
 // clip helper: returns [defs, id]
 let clipN = 0;
 export function clipRect(x, y, w, h, r = 0) { const id = 'c' + (clipN++); return [`<clipPath id="${id}"><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${r}"/></clipPath>`, id]; }

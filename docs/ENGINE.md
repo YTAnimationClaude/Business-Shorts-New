@@ -25,7 +25,8 @@ videos/<id>/          script.json, cast.js, scenes/*.js, video.js, build/ (gener
 - Text: `text(str, x, y, {size, font: 'print'|'hand'|'brush'|'marker', fill, anchor, weight, rot, outline, ow, op})`,
   `textBlock('two\nlines', x, y, o)`.
 - Groups: `at({x, y, s, sx, sy, r, op}, ...children)` translate, rotate, scale about the local origin;
-  `cam({zoom, fx, fy, dx, dy, rot}, ...children)` camera around a focus point; `bg(fill)`; `rays(cx, cy, r0, r1, n, color, rot, op)`;
+  `cam({zoom, fx, fy, dx, dy, rot}, ...children)` camera that brings the focus point to the frame centre;
+  `zoomAt({zoom, fx, fy, rot}, ...children)` zooms about a point without moving it (the usual slow push-in); `bg(fill)`; `rays(cx, cy, r0, r1, n, color, rot, op)`;
   `clipRect(x, y, w, h, r)` returns `[defsString, id]`, use as `defs + at({clip: id}, ...)`.
 
 ## character.js
