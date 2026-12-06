@@ -118,6 +118,8 @@ export function makeVideo({ script, timings, scenes, fps = FPS, captions = {}, t
   const list = scenes.map((s, i) => ({ ...s, to: i + 1 < scenes.length ? scenes[i + 1].from : duration }));
   list[0].from = 0;
   const chunks = captions === false ? [] : buildCaptions(script, timings, captions);
+  // the last caption leaves before the end so the final frame can equal the first (seamless loop)
+  for (const c of chunks) c.end = Math.min(c.end, duration - 0.3);
   const cues = [];
   for (const s of list) for (const c of (s.sfx || [])) cues.push({ t: +(s.from + c[0]).toFixed(3), sfx: c[1], gain: c[2] ?? 1 });
   for (const m of music) cues.push({ t: m[0], music: m[1] });

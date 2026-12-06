@@ -93,7 +93,7 @@ const ff = (a) => { const r = spawnSync('ffmpeg', ['-v', 'error', '-y', ...a], {
     console.log('preview: ' + path.join(dir, `build/preview${tag}.mp4`));
   } else {
     writeCues();
-    ff(['-framerate', String(meta.fps), '-i', path.join(frames, 'f_%05d.png'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', path.join(build, 'video.mp4')]);
+    ff(['-framerate', String(meta.fps), '-i', path.join(frames, 'f_%05d.png'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', path.join(build, 'video.mp4')]);
     console.log(`rendered ${f1 - f0} frames in ${((Date.now() - t0) / 1000).toFixed(0)}s -> ${path.join(dir, 'build/video.mp4')}`);
   }
 })();

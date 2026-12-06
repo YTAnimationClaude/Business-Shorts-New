@@ -315,7 +315,7 @@ def main():
     mus, bars, bpm = music(duration, marks)
     mus_db = rms_db(mus[np.abs(mus).sum(axis=1) > 1e-4])
     mus *= 10 ** ((v_db - 21 - mus_db) / 20)          # music bed about 21 dB under the voice
-    fx *= 10 ** ((v_db + 1.5) / 20) * 0.5              # effects peak a little under the voice peaks
+    fx *= 10 ** ((v_db + 5) / 20)                      # a full-gain effect peaks about 13 dB under full scale, well below voice peaks
     mix = mus.copy()
     mix[:, 0] += voice + fx
     mix[:, 1] += voice + fx

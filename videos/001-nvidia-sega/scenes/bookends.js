@@ -267,7 +267,7 @@ export default function (n) {
   const fromCliff = n.word('L1', 'once') - 0.08;
   const fromPay = n.start('L9') - 0.1, fromMil = n.word('L9', 'sold') - 0.1;
   const fromMotto = n.start('L10') - 0.1, fromLoop = n.word('L10', 'Because') - 0.05;
-  let tQuote; try { tQuote = n.word('L10', '"We\'re'); } catch (e) { tQuote = n.word('L10', 'thirty') - 0.25; }
+  let tQuote; try { tQuote = n.word('L10', '"We'); } catch (e) { tQuote = n.word('L10', 'thirty') - 0.25; }
   const L = (from) => (id, word, nth) => n.word(id, word, nth) - from;
 
   // ---------- 1. hookTop ----------
