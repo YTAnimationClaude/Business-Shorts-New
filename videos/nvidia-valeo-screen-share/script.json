@@ -1,0 +1,74 @@
+{
+ "title": "Nvidia's Worst Screen Share",
+ "voice": "am_michael",
+ "speed": 1.25,
+ "lines": [
+  {
+   "id": "L1",
+   "text": "An *Nvidia* engineer forgot to close *one* *window* on a video call.",
+   "gap": 0.25
+  },
+  {
+   "id": "L2",
+   "text": "In *2021,* he left car-parts maker *Valeo* for Nvidia, in *Germany.*",
+   "say": "In twenty twenty-one, he left car-parts maker Valeo for Nvidia, in Germany.",
+   "gap": 0.18
+  },
+  {
+   "id": "L3",
+   "text": "Valeo *says* he took its parking code with him. Over *27,000* files.",
+   "say": "Valeo says he took its parking code with him. Over twenty-seven thousand files.",
+   "gap": 0.2
+  },
+  {
+   "id": "L4",
+   "text": "Then Nvidia won a carmaker's parking *software.* Valeo made the *sensors,* so they teamed *up.*",
+   "gap": 0.2
+  },
+  {
+   "id": "L5",
+   "text": "In *March* *2022,* on a joint video call, he *shared* his screen.",
+   "say": "In March twenty twenty-two, on a joint video call, he shared his screen.",
+   "gap": 0.15
+  },
+  {
+   "id": "L6",
+   "text": "He *minimized* his slides... and there was a code file. Its path: *ValeoDocs.*",
+   "say": "He minimized his slides... and there was a code file. Its path: Valeo Docs.",
+   "gap": 0.2
+  },
+  {
+   "id": "L7",
+   "text": "Valeo's engineers knew their *own* *code.* They took a *screenshot.*",
+   "gap": 0.25
+  },
+  {
+   "id": "L8",
+   "text": "In *2023,* a German court *convicted* him.",
+   "say": "In twenty twenty-three, a German court convicted him.",
+   "gap": 0.2
+  },
+  {
+   "id": "L9",
+   "text": "Valeo sued *Nvidia* in California, claiming the code saved it *millions.*",
+   "gap": 0.18
+  },
+  {
+   "id": "L10",
+   "text": "Nvidia said it never wanted or *used* that code, and *fired* him.",
+   "gap": 0.2
+  },
+  {
+   "id": "L11",
+   "text": "In *2025,* a judge said a *jury* should decide. Weeks before trial, they *settled.* The terms? *Secret.*",
+   "say": "In twenty twenty-five, a judge said a jury should decide. Weeks before trial, they settled. The terms... secret.",
+   "gap": 0.22
+  },
+  {
+   "id": "L12",
+   "text": "And it all came out because...",
+   "gap": 0.0
+  }
+ ],
+ "pronounce": {}
+}

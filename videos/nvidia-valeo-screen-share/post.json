@@ -1,0 +1,20 @@
+{
+  "approved": false,
+  "publish_at": "2026-12-07 03:00",
+  "youtube": {
+    "title": "Nvidia's Worst Screen Share",
+    "description": "In 2022 an engineer at Nvidia shared his screen on a joint video call, and the car-parts maker Valeo saw its own code in a folder called ValeoDocs.\n\nSources:\nFortune, Nov 24, 2023: https://fortune.com/2023/11/24/nvidia-lawsuit-corporate-espionage-trade-secrets-valeo-zoom-call/\nThe Register, Nov 22, 2023: https://www.theregister.com/2023/11/22/nvidia_sued_after_teams_meeting/\nEngadget, Nov 2023: https://www.engadget.com/nvidia-sued-for-stealing-trade-secrets-after-screensharing-blunder-showed-rival-companys-code-063009605.html\nDigitimes, Aug 29, 2025: https://www.digitimes.com/news/a20250829PD231/nvidia-valeo-lawsuit-supplier-california.html\nReuters, Dec 17, 2025 (settlement): https://www.tradingview.com/news/reuters.com,2025:newsml_L6N3XN1FI:0-nvidia-settles-trade-secret-lawsuit-over-driving-assistance-technology/\nBloomberg, Dec 17, 2025: https://www.bloomberg.com/news/articles/2025-12-17/nvidia-settles-trade-secrets-case-over-engineer-who-stole-data\n\nNot affiliated with the companies mentioned. Dialogue is dramatised.\n\n#shorts #business #nvidia #valeo",
+    "tags": [
+      "nvidia",
+      "valeo",
+      "business",
+      "trade secrets",
+      "screen share",
+      "shorts"
+    ],
+    "category_id": "27",
+    "made_for_kids": false,
+    "synthetic_media": false,
+    "thumbnail": "thumbnail.jpg"
+  }
+}
