@@ -22,6 +22,9 @@ the model line in step C2 below (the main session judges this on the first board
 Up to 20 workers run at once across all the owner's boards (the account's limit on simultaneous sessions);
 `ideas/dispatcher_plan.py` counts every `idea-board-auto` session for that.
 
+Set up on 2026-12-06: launcher session `session_01BctgtoWfwZvPnXX31JZLbp`, scheduled task `trig_01PY6XF3wz7YRpquXQGKLFWt`
+(every hour at minute 29). To pause all automatic work, disable that scheduled task.
+
 If the launcher is ever lost: create a new one (Haiku, no repository, first message = the launcher prompt
 below) and point the scheduled task at it (`update_trigger` cannot change the target session: delete the task
 and create it again with `persistent_session_id`).
