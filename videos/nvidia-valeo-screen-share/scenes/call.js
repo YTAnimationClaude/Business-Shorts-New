@@ -40,7 +40,7 @@ export function tiles(t, { shock = 1, engTalk = 0, engMood = 'happy', seed = 0 }
     { who: tileWho(valeoA, v(valeoA, 1, { face: -0.1, lookX: -0.4 })), name: 'Valeo' },
     { who: tileWho(valeoB, v(valeoB, 2, { face: 0.1 })), name: 'Valeo' },
     { who: tileWho(valeoC, v(valeoC, 3, { face: 0.15, lookX: 0.4, mouth: sh > 0.5 ? 'o' : undefined })), name: 'Valeo' },
-    { who: tileWho(engineerBadge, { ...idle(t, 4), mood: engMood, talk: engTalk, face: -0.05 }), name: 'Nvidia', talking: engTalk > 0 ? 1 : 0, bg: '#3c4a3a' },
+    { who: tileWho(engineerBadge, { ...idle(t, 4), mood: engMood, talk: engTalk, face: -0.05 }), name: 'Nvidia', talking: 1, bg: '#3c4a3a' },
   ];
 }
 
@@ -69,12 +69,12 @@ export function drawHook(t, { ringP = 1, tagP = 1, nvTag = 0, onePulse = 0, shar
   // tag "ONE WINDOW" + arrow to the ring
   const tg = tagP;
   if (tg > 0) {
-    s += at({ x: 748, y: 352, s: tg * (1 + onePulse * 0.12), r: -4 }, labelTag('ONE WINDOW', { size: 62, fill: C.red }));
-    s += path('M640,402 C560,440 520,470 470,500', { sw: 9, op: tg }) + path('M470,500 l34,-6 M470,500 l14,-30', { sw: 9, op: tg });
+    s += at({ x: 790, y: 350, s: tg * (1 + onePulse * 0.12), r: -4 }, labelTag('ONE WINDOW', { size: 62, fill: C.red }));
+    s += path('M905,400 C930,450 880,500 790,522', { sw: 9, op: tg }) + path('M790,522 l30,-20 M790,522 l32,10', { sw: 9, op: tg });
   }
   if (onePulse > 0) s += at({ x: 820, y: 470, s: onePulse, r: t * 90 }, sparkle(34));
   // "NVIDIA ENGINEER" tag under his tile
-  if (nvTag > 0) s += at({ x: 820, y: 1118, s: nvTag }, nameTag('NVIDIA ENGINEER ↑', 0, 0, { size: 58 }));
+  if (nvTag > 0) s += at({ x: 1000, y: 1140, s: nvTag }, text('NVIDIA ENGINEER ↑', 0, 0, { size: 64, font: 'hand', weight: 700, fill: '#fff', outline: INK, ow: 10, anchor: 'end' }));
   return s;
 }
 
@@ -144,11 +144,12 @@ function drawMinimize(t, w) {
   s += at({ x: 540, y: 1205 }, flatMonitor(MW, MH, { content: at({ x: (iw - APP_W * sc) / 2, y: (ih - APP_H * sc) / 2, s: sc }, app) }));
   // focus point: the path bar on screen
   const fx = 540 - MW / 2 + 18 + (iw - APP_W * sc) / 2 + (SHARE.x + CODE.x + 250) * sc, fy = 1205 - 120 - MH + 18 + (ih - APP_H * sc) / 2 + (SHARE.y + CODE.y + 91) * sc;
-  let out = push(zoom, fx, fy, s);
+  const lift = -130 * ramp(t, pt - 0.2, vd + 0.2, ease.inOut);
+  let out = at({ y: lift }, push(zoom, fx, fy, s));
   // "minimized" whoosh lines near the taskbar
   const wl = popInOut(t, mn + 0.1, mn + 0.6, 0.1);
   if (wl > 0) out += at({ op: wl }, path('M380,820 l-60,40 M440,830 l-40,50 M320,800 l-80,20', { stroke: '#fff', sw: 8 }));
-  if (hiPath > 0) out += at({ x: fx + 60, y: fy + 190, s: pop(t, vd + 0.05), r: -5 }, labelTag('VALEO DOCS?!', { size: 64, fill: C.red }));
+  if (hiPath > 0) out += at({ x: fx + 60, y: fy + lift + 200, s: pop(t, vd + 0.05), r: -5 }, labelTag('VALEO DOCS?!', { size: 64, fill: C.red }));
   return out;
 }
 
@@ -180,14 +181,14 @@ function drawRecognize(t, w) {
     const p = { ...idle(t, k), legs: false, shadow: false, face: -0.6, lookX: -1, lookY: -0.3, mood: shock ? 'surprised' : 'neutral', wide: shock, mouth: shock ? (k === 2 ? 'gasp' : 'o') : undefined };
     if (shock) { p.armL = k === 1 ? 'face' : 'chin'; p.armR = k === 3 ? 'down' : 'down'; p.lean = -3; }
     if (k === 3) { p.armL = [lerp(-80, -140, phoneUp), lerp(-150, -430, phoneUp)]; p.holdL = phoneUp > 0.1 ? at({ r: -10, s: 0.45 }, phoneCam({ flash })) : ''; }
-    s += at({ x, y: TY + 110 - (k === 2 ? 14 : 0), s: 1.32 }, person(cfg, p));
-    if (shock) s += at({ x: x + 70, y: TY + 110 - 1.32 * 540, s: pop(t, own + 0.05 * k) }, text('!', 0, 0, { size: 110, font: 'marker', fill: C.red, outline: INK, ow: 12 }));
+    s += at({ x, y: TY + 175 - (k === 2 ? 14 : 0), s: 1.32 }, person(cfg, p));
+    if (shock) s += at({ x: x + 70, y: TY + 175 - 1.32 * 540, s: pop(t, own + 0.05 * k) }, text('!', 0, 0, { size: 110, font: 'marker', fill: C.red, outline: INK, ow: 12 }));
   });
   let out = at({ x: sk * 0.6, y: sk }, zoomAt({ zoom: z, fx: 540, fy: 800 }, s));
   if (flash > 0) out += rect(0, 0, W, H, { fill: '#fff', stroke: 'none', op: flash * 0.85 });
   // the screenshot print pops into the frame
   const sp = pop(t, shot + 0.18, 0.4);
-  if (sp > 0) out += at({ x: 360, y: 840, s: sp, r: -7 }, snapshot(460, 380, { content: at({ s: 428 / SHARE.w }, sharedDesk(0, { slide: 0, code: 1, hiPath: 1 })), caption: 'screenshot!' }));
+  if (sp > 0) out += at({ x: 330, y: 470, s: sp * 0.72, r: -7 }, snapshot(460, 380, { content: at({ s: 428 / SHARE.w }, sharedDesk(0, { slide: 0, code: 1, hiPath: 1 })), caption: 'screenshot!' }));
   return out;
 }
 const wallClockSmall = (t) => circle(0, 0, 70, { fill: '#fbf8f0' }) + line(0, 0, 0, -44, { sw: 6 }) + line(0, 0, Math.cos(t) * 30, Math.sin(t) * 30, { sw: 5 }) + circle(0, 0, 7, { fill: INK, stroke: 'none' });

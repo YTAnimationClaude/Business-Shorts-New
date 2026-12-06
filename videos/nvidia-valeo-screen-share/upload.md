@@ -12,3 +12,6 @@ Before the US case, Valeo had sued Nvidia in Germany and lost: that court found 
 
 ## Credits
 none (free voice draft)
+
+## Review copy
+`preview.mp4` (720p, 3 MB) is committed on this draft branch because the Idea Board could not take asset uploads on 2026-12-06 (its published version does not declare the assets capability). The full-size MP4 is not committed.

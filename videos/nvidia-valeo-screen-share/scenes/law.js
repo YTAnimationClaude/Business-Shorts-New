@@ -29,7 +29,7 @@ function drawCourt(t, w) {
   s += at({ x: BX, y: BY }, judgeBench(780, 300, { plate: 'COURT · STUTTGART' }));
   s += at({ x: BX + 250, y: BY - 296 }, soundBlock());
   // the engineer, standing in front, head down
-  s += at({ x: 175, y: FY + 70, s: 1.15 }, person(engineer, { ...idle(t, 4), face: 0.5, lookY: 0.5, lookX: 0.4, mood: 'sad', armL: 'down', armR: 'down', tilt: 6, sweat: t }));
+  s += at({ x: 175, y: FY - 25, s: 1.15 }, person(engineer, { ...idle(t, 4), face: 0.5, lookY: 0.5, lookX: 0.4, mood: 'sad', armL: 'down', armR: 'down', tilt: 6, sweat: t }));
   let out = at({ x: sk * 0.5, y: sk }, push(z, 540, 800, s));
   // impact lines at the gavel
   const hit = popInOut(t, tC, tC + 0.35, 0.06);
@@ -68,18 +68,18 @@ function drawSue(t, w) {
   const dy = t < tS - 0.3 ? -1400 : tween(t, tS - 0.3, tS, -1400, 0, ease.in);
   let out = at({ x: sk * 0.4, y: sk }, push(z, 600, 820, s +
     at({ x: 640, y: 830 + dy, r: -3 }, lawsuit(500, 640, { court: 'U.S. DISTRICT COURT\nNORTHERN DISTRICT OF CALIFORNIA', top: 'VALEO', vs: 'v.', bottom: 'NVIDIA' }))));
-  const ca = pop(t, tCa - 0.05);
-  if (ca > 0) out += at({ x: 300, y: 380, s: ca, r: -4 }, labelTag('CALIFORNIA', { size: 66, fill: C.orange }));
-  const vc = pop(t, tCl - 0.05);
-  if (vc > 0) out += at({ x: 720, y: 395, s: vc, r: 5 }, labelTag('VALEO CLAIMS:', { size: 52, fill: '#3fae6a' }));
   const ml = pop(t, tM - 0.05, 0.36);
   if (ml > 0) {
-    out += at({ x: 640, y: 1090, s: ml, r: -3 }, labelTag('SAVED NVIDIA $MILLIONS', { size: 52, fill: C.red }));
     for (let i = 0; i < 8; i++) {
       const dt = t - tM, x = 120 + rnd(i + 3) * 840 + Math.sin(dt * 3 + i) * 30, y = -80 + dt * (380 + rnd(i) * 200) + rnd(i + 9) * 300;
       out += at({ x, y, r: Math.sin(dt * 4 + i) * 40 + i * 30 }, bill({ w: 120, h: 58, flip: Math.cos(dt * 6 + i), color: [MONEY.bill, MONEY.bill3][i % 2] }));
     }
   }
+  const ca = pop(t, tCa - 0.05);
+  if (ca > 0) out += at({ x: 300, y: 380, s: ca, r: -4 }, labelTag('CALIFORNIA', { size: 66, fill: C.orange }));
+  const vc = pop(t, tCl - 0.05);
+  if (vc > 0) out += at({ x: 470, y: 1010, s: vc, r: -3 }, labelTag('VALEO CLAIMS:', { size: 52, fill: '#3fae6a' }));
+  if (ml > 0) out += at({ x: 600, y: 1110, s: ml, r: -3 }, labelTag('SAVED NVIDIA $MILLIONS', { size: 52, fill: C.red }));
   return out;
 }
 
@@ -103,7 +103,7 @@ function drawDeny(t, w) {
   let out = push(z, 470, 760, s);
   // speech bubble: a paraphrase of Nvidia's position
   const b = pop(t, tN - 0.15);
-  if (b > 0) out += at({ x: 600, y: 420, s: b }, at({ x: -600, y: -420 }, bubble('We never wanted\nit, never used it.', 600, 420, { size: 64, tx: 450, ty: 610 })));
+  if (b > 0) out += at({ x: 600, y: 420, s: b }, at({ x: -600, y: -420 }, bubble('We never wanted\nit, never used it.', 600, 430, { size: 78, tx: 450, ty: 640 })));
   // the badge, stamped FIRED
   const bd = pop(t, tU + 0.1);
   if (bd > 0) {
@@ -168,14 +168,14 @@ function drawSettle(t, w) {
   let env = rect(-210, -130, 420, 260, { r: 10, fill: '#e8d6a8' }) + path('M-210,130 L0,10 L210,130', { sw: 5, op: 0.5 });
   env += close < 1 ? at({ y: -130, sy: lerp(-1, 1, close) }, path('M-210,0 L0,130 L210,0 Z', { fill: '#dcc792' })) : path('M-210,-130 L0,0 L210,-130 Z', { fill: '#dcc792' });
   if (close < 0.5) env += at({ y: -150 - (1 - close) * 60 }, rect(-170, -120, 340, 160, { r: 6, fill: '#fffdf6' }) + text('SETTLEMENT', 0, -50, { size: 44, font: 'marker' }) + line(-130, -10, 130, -10, { sw: 4, op: 0.4 }));
-  env += text('SETTLEMENT', 0, 90, { size: 40, font: 'marker', fill: '#6e4a32' });
+  if (close >= 0.5) env += text('SETTLEMENT', 0, 90, { size: 40, font: 'marker', fill: '#6e4a32' });
   if (close >= 1) env += circle(0, 0, 34, { fill: C.redDark }) + circle(0, 0, 20, { stroke: '#f0a090', sw: 4 });
   s += at({ x: EX, y: EY, r: -2 }, env);
   let out = at({ x: sk * 0.5, y: sk }, push(z, 540, 800, s));
   const sx = pop(t, tX + 0.02, 0.26);
   if (sx > 0) out += at({ x: EX, y: EY - 10, s: 1 + (1 - sx) * 0.7, op: sx }, stamp('SECRET', { color: C.red, size: 140, rot: -10 }));
   const wk = pop(t, tW - 0.05);
-  if (wk > 0 && t < tS) out += at({ x: 270, y: 370, s: wk, r: -5 }, labelTag('WEEKS TO GO', { size: 46, fill: C.navy }));
+  if (wk > 0 && t < tS) out += at({ x: 200, y: 480, s: wk, r: -6 }, labelTag('WEEKS TO GO', { size: 38, fill: C.navy }));
   return out;
 }
 

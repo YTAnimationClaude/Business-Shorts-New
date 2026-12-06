@@ -50,16 +50,16 @@ function drawLeave(t, w) {
   const ex = lerp(215, 865, walk), moving = walk > 0.01 && walk < 0.99;
   const stride = moving ? Math.sin(t * 13) : 0, hop = moving ? -Math.abs(Math.sin(t * 13)) * 10 : 0;
   const S = 1.2;
-  s += at({ x: ex, y: FY + 40 + hop, s: S }, person(walk > 0.6 ? engineerBadge : engineer, { ...idle(t, 4), face: walk < 0.02 ? 0 : 0.55, mood: 'happy', stride: stride * 0.8, armL: [-60, -200], armR: [60, -200], bob: hop * 0.2 }));
-  s += at({ x: ex + 4, y: FY + 40 - 160 * S + hop, s: 0.9 }, boxOfStuff({ w: 170, h: 110, seed: 2 }));
+  s += at({ x: ex, y: FY - 25 + hop, s: S }, person(walk > 0.6 ? engineerBadge : engineer, { ...idle(t, 4), face: walk < 0.02 ? 0 : 0.55, mood: 'happy', stride: stride * 0.8, armL: [-60, -200], armR: [60, -200], bob: hop * 0.2 }));
+  s += at({ x: ex + 4, y: FY - 25 - 160 * S + hop, s: 0.9 }, boxOfStuff({ w: 170, h: 110, seed: 2 }));
   // "2021" and "GERMANY"
   const y21 = pop(t, w('L2', '2021') - 0.05);
   let out = push(z, 540, 820, s);
   if (y21 > 0) out += at({ x: 540, y: 380, s: y21, r: -4 }, labelTag('2021', { size: 96, fill: C.yellow, color: INK }));
   const g = pop(t, tGer - 0.05);
-  if (g > 0) out += at({ x: 820, y: 1100, s: g, r: 4 }, rect(-190, -52, 380, 104, { r: 52, fill: '#fffdf6' }) +
-    rect(-160, -26, 60, 17, { fill: INK, stroke: 'none' }) + rect(-160, -9, 60, 17, { fill: C.red, stroke: 'none' }) + rect(-160, 8, 60, 17, { fill: C.yellow, stroke: 'none' }) + rect(-160, -26, 60, 51, { sw: 4 }) +
-    text('GERMANY', 40, 20, { size: 54, font: 'marker' }));
+  if (g > 0) out += at({ x: 455, y: 660, s: g, r: 3 }, rect(-250, -66, 500, 132, { r: 66, fill: '#fffdf6' }) +
+    rect(-210, -33, 84, 22, { fill: INK, stroke: 'none' }) + rect(-210, -11, 84, 22, { fill: C.red, stroke: 'none' }) + rect(-210, 11, 84, 22, { fill: C.yellow, stroke: 'none' }) + rect(-210, -33, 84, 66, { sw: 5 }) +
+    text('GERMANY', 48, 27, { size: 76, font: 'marker' }));
   return out;
 }
 
@@ -99,7 +99,7 @@ function drawCopy(t, w) {
   }
   // the engineer at the desk, glancing over his shoulder
   const look = keys(t, [[0, -0.6], [tSays + 0.1, -0.6], [tSays + 0.35, 0.7], [tTook + 0.8, 0.7], [tTook + 1.1, -0.6]]);
-  s += at({ x: 860, y: DY + 120, s: 1.45 }, person(engineer, { ...idle(t, 4), legs: false, shadow: false, face: look, lookX: look, mood: 'worried', sweat: t > tSays ? t : 0, armL: [-150, -230], armR: 'table' }));
+  s += at({ x: 805, y: DY + 120, s: 1.45 }, person(engineer, { ...idle(t, 4), legs: false, shadow: false, face: look, lookX: look, mood: 'worried', sweat: t > tSays ? t : 0, armL: [-150, -230], armR: 'table' }));
   let out = push(z, 520, 820, s);
   // "VALEO SAYS" tag: this shot is Valeo's account
   const vs = pop(t, tSays - 0.05);
