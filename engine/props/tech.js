@@ -250,7 +250,7 @@ export function cardboardBox({ w = 220, h = 160, d = 60, label = '', labelSize =
   s += rect(x0, -h, w, h, { fill: color });
   if (tape) s += path(`M${x0 + d * 0.5 - 14},${-h - d * 0.3} L${-x0 + d * 0.5 - 14},${-h - d * 0.3}`, { stroke: '#e6c98f', sw: 16 }) + rect(-16, -h, 32, h * 0.36, { fill: '#e6c98f', sw: 3 });
   if (label) s += text(label, 0, -h * 0.42 + labelSize * 0.34, { size: labelSize, font: 'print', fill: INK, ls: 2 });
-  if (mark) s += at({ x: 0, y: -h * 0.17, r: -8 }, rect(-w * 0.36, -18, w * 0.72, 36, { stroke: C.red, sw: 5, r: 4 }) + text(mark, 0, 11, { size: 30, font: 'marker', fill: C.red }));
+  if (mark) s += at({ x: 0, y: -h * 0.17, r: -8 }, rect(-w * 0.42, -24, w * 0.84, 48, { stroke: C.red, sw: 6, r: 5, fill: 'rgba(255,255,255,0.25)' }) + text(mark, 0, 15, { size: Math.min(42, w * 0.16), font: 'marker', fill: C.red }));
   return s;
 }
 

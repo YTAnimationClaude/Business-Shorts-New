@@ -289,50 +289,43 @@ export default function (n) {
   }
 
   // ---------------------------------------------------------------------------------------------
-  // 4. FLOP: returned NV1 boxes, a diving sales chart, red FLOP stamp
+  // 4. FLOP: a sales chart diving off the bottom, a pile of unsold NV1 boxes, red FLOP stamp
   {
     const from = n.start('L4') - 0.1, w = (word, nth) => n.word('L4', word, nth) - from;
     const tFlop = w('flopped');
     shots.push({
       id: 'flop', from,
-      sfx: [[tFlop, 'stamp', 1], [tFlop + 0.02, 'fail', 0.8], [0.32, 'thud', 0.6]],
+      sfx: [[0.02, 'whoosh', 0.4], [tFlop, 'stamp', 1], [tFlop + 0.02, 'fail', 0.8]],
       render(t, ctx) {
         const sh = shake(t, tFlop, 18, 0.4);
-        const chartK = ramp(t, 0, 0.55, ease.linear);
-        // chart: rises a little then dives off the bottom
-        const pts = [[0, 0.55], [0.18, 0.48], [0.34, 0.42], [0.46, 0.5], [0.6, 0.78], [0.74, 1.05], [0.86, 1.4]];
-        const cw = 640, ch = 290, cx0 = 220, cy0 = 360;
+        const chartK = ramp(t, 0, 0.42, ease.out);
+        // chart: rises a little then dives through the bottom axis
+        const pts = [[0, 0.5], [0.2, 0.42], [0.36, 0.36], [0.5, 0.48], [0.64, 0.78], [0.78, 1.08], [0.88, 1.32]];
+        const cw = 640, ch = 300, cx0 = 210, cy0 = 400;
         const d = 'M' + pts.map(([u, v]) => `${cx0 + u * cw},${cy0 + v * ch}`).join(' L');
-        const last = pts[pts.length - 1];
-        const boxes = [
-          [270, 1190, 0, 0, 'NV1'], [530, 1190, -2, 0, 'NV1'], [790, 1190, 0, 0, 'NV1'],
-          [400, 1012, 3, 0, 'NV1'], [660, 1012, -2, 0, 'NV1'],
-        ];
+        const [lx, ly] = [cx0 + 0.88 * cw, cy0 + 1.32 * ch];
+        const boxes = [[270, 1186, 0], [530, 1186, -2], [790, 1186, 1], [400, 1012, 3], [660, 1012, -3]];
         let bx = '';
-        boxes.forEach(([x, y, r, , lb], i) => { bx += at({ x, y, r }, cardboardBox({ w: 240, h: 170, d: 50, label: lb, labelSize: 68, mark: i % 2 ? 'RETURNED' : '' })); });
-        // a box falling onto the pile and tipping
-        const fy = keys(t, [[0, 300], [0.28, 834, ease.in], [0.4, 806, ease.out], [0.5, 834, ease.in]]);
-        bx += at({ x: 520 + t * 40, y: fy, r: tween(t, 0, 0.5, -30, 10, ease.out) }, cardboardBox({ w: 220, h: 156, d: 46, label: 'NV1', labelSize: 64, mark: 'RETURNED' }));
+        boxes.forEach(([x, y, r], i) => { bx += at({ x, y, r }, cardboardBox({ w: 240, h: 170, d: 50, label: 'NV1', labelSize: 68, mark: i === 1 || i === 4 ? 'UNSOLD' : '' })); });
+        let planks = '';
+        for (let i = 0; i < 6; i++) planks += line(-200, 1230 + i * i * 22 + i * 34, W + 200, 1230 + i * i * 22 + i * 34, { sw: 4, op: 0.22 });
         const sc = [
-          bg('#b8b2a6'),
-          rect(-200, -200, W + 400, 330, { fill: '#a39d92', stroke: 'none' }),
-          // metal shelving in the background
-          ...[80, 1000].map(x => rect(x - 10, 260, 20, 940, { fill: C.grey3, sw: 5 })),
-          rect(70, 740, 940, 18, { fill: C.grey3, sw: 5 }),
-          ...[150, 260, 840, 940].map((x, i) => at({ x, y: 740 }, cardboardBox({ w: 90, h: 70, d: 22, tape: false, color: i % 2 ? '#b98a56' : '#c99a62' }))),
-          rect(-200, 1180, W + 400, 800, { fill: '#7f786c', stroke: 'none' }), line(-200, 1180, W + 200, 1180),
-          // chart
-          rect(cx0 - 40, cy0 - 50, cw + 80, ch + 90, { fill: '#fbf8f0', r: 8 }),
-          text('NV1 SALES', cx0 + cw / 2, cy0 - 4, { size: 50, font: 'print' }),
-          ...[0.33, 0.66].map(v => line(cx0, cy0 + 20 + v * (ch - 20), cx0 + cw, cy0 + 20 + v * (ch - 20), { sw: 3, op: 0.25 })),
-          line(cx0, cy0 + 20, cx0, cy0 + ch, { sw: 5 }) + line(cx0, cy0 + ch, cx0 + cw, cy0 + ch, { sw: 5 }),
-          draw(d, chartK, { stroke: C.red, sw: 12 }),
-          chartK > 0.95 ? path(`M${cx0 + last[0] * cw - 26},${cy0 + last[1] * ch - 26} L${cx0 + last[0] * cw},${cy0 + last[1] * ch} L${cx0 + last[0] * cw + 30},${cy0 + last[1] * ch - 18}`, { stroke: C.red, sw: 12 }) : '',
+          bg('#c2bcb0'),
+          rect(-200, -200, W + 400, 330, { fill: '#aea89c', stroke: 'none' }), line(-200, 130, W + 200, 130, { sw: 6 }),
+          rect(-200, 1180, W + 400, 800, { fill: '#857d70', stroke: 'none' }), rect(-200, 1146, W + 400, 34, { fill: 'rgba(0,0,0,0.14)', stroke: 'none' }), line(-200, 1180, W + 200, 1180), planks,
+          ellipse(540, 1196, 470, 30, { fill: C.shadow, stroke: 'none' }),
+          // chart on the wall
+          rect(cx0 - 44, cy0 - 96, cw + 88, ch + 136, { fill: '#fbf8f0', r: 10 }),
+          text('NV1 SALES', cx0 + cw / 2, cy0 - 30, { size: 58, font: 'print' }),
+          ...[0.33, 0.66].map(v => line(cx0, cy0 + v * ch, cx0 + cw, cy0 + v * ch, { sw: 3, op: 0.25 })),
+          line(cx0, cy0, cx0, cy0 + ch, { sw: 5 }) + line(cx0, cy0 + ch, cx0 + cw, cy0 + ch, { sw: 5 }),
+          draw(d, chartK, { stroke: C.red, sw: 14 }),
+          chartK > 0.97 ? path(`M${lx - 34},${ly - 22} L${lx},${ly} L${lx + 14},${ly - 38}`, { stroke: C.red, sw: 14 }) : '',
           bx,
-          // FLOP stamp
-          t > tFlop ? at({ x: 540, y: 820, s: lerp(2.4, 1, ramp(t, tFlop, tFlop + 0.09, ease.out)), op: ramp(t, tFlop, tFlop + 0.05) }, stamp('FLOP', { size: 230, rot: -12 })) : '',
+          // FLOP stamp over the pile
+          t > tFlop ? at({ x: 540, y: 930, s: lerp(2.4, 1, ramp(t, tFlop, tFlop + 0.09, ease.out)), op: ramp(t, tFlop, tFlop + 0.05) }, stamp('FLOP', { size: 230, rot: -12 })) : '',
         ];
-        return push({ zoom: tween(t, 0, ctx.dur, 1.0, 1.05), fx: 540, fy: 820, sx: sh, sy: sh * 0.5 }, ...sc);
+        return push({ zoom: tween(t, 0, ctx.dur, 1.0, 1.04), fx: 540, fy: 760, sx: sh, sy: sh * 0.5 }, ...sc);
       },
     });
   }

@@ -75,8 +75,8 @@ export function drawHookTop(t, { groupTimes = [0.38, 0.5, 0.62, 0.74] } = {}) {
     const y = NUM_Y - (cx - NUM_X) * Math.tan(3 * Math.PI / 180);
     const hot = i === 0 ? 0 : pulse(groupTimes[i - 1], 0.26);
     num += at({ x: cx, y: y + 36, s: sc, r: -3 },
-      fitText(str, 4, 9, wd - 6, 98, { fill: INK, outline: INK, ow: 19 }) +
-      fitText(str, 0, 0, wd - 6, 98, { fill: hot > 0.3 ? '#fff3b0' : '#ffd84a', outline: INK, ow: 14 }));
+      fitText(str, 4, 9, wd - 6, 116, { fill: INK, outline: INK, ow: 19 }) +
+      fitText(str, 0, 0, wd - 6, 116, { fill: hot > 0.3 ? '#fff3b0' : '#ffd84a', outline: INK, ow: 14 }));
     if (i > 0) {
       const g0 = groupTimes[i - 1], dg = t - g0;
       const v = popInOut(t, g0, g0 + 0.4, 0.12);
@@ -435,7 +435,7 @@ export default function (n) {
     const speaking = t > tQ - 0.05 && t < tBiz + 0.05;
     return {
       t, year: yr, prevYear: yr - 1, flip: yr < 2024 ? 1 - fr : 0, cfg: { ...jensenNow, hairColor: mix('#1c1b22', '#c9c6c0', yearK(t)) },
-      slide: pop(t, tLine - 0.2, 0.3), screenOn: ramp(t, tLine - 0.25, tLine - 0.1), chars: Math.floor(clamp((t - tQ) * cps, 0, QUOTE_LEN)), caret: t > tLine,
+      slide: pop(t, tLine - 0.2, 0.3), screenOn: ramp(t, tLine - 0.25, tLine - 0.1), chars: Math.floor(clamp((t - tQ) * cps, 0, QUOTE_LEN)), caret: false,
       circle: ramp(t, tThirty + 0.08, tThirty + 0.5, ease.inOut), glance: ramp(t, tBiz - 0.1, tBiz + 0.25, ease.back),
       audienceBob: pop(t, tMeet, 0.3) < 1 ? (1 - pop(t, tMeet, 0.3)) * -40 : 0,
       pose: {
@@ -473,7 +473,7 @@ export default function (n) {
       // thought bubble with the cliff memory
       const bc = [520, 470], bs = pop(t, 0.22, 0.4);
       if (bs > 0) {
-        s += rect(-100, -100, W + 200, H + 200, { fill: '#0c0f22', stroke: 'none', op: 0.45 * clamp(bs) });
+        s += rect(-100, -100, W + 200, H + 200, { fill: '#0c0f22', stroke: 'none', op: 0.25 * clamp(bs) });
         const rx = 420 * bs, ry = 218 * bs;
         const [defs, id] = clipShape(`<path transform="translate(${bc[0]} ${bc[1]})" d="${cloudPath(rx, ry, 12, 3)}"/>`);
         const ct = 0.28 + (t - tForgot);                    // the grab lands on "forgot"
