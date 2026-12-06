@@ -14,7 +14,7 @@ repository itself and a chain of sessions starting their own successors hits a d
    which runs one round by the prompt below and stops.
 
 Workers: one fresh session per job, **Opus 5.5 at high effort**, environment `env_01A9uStgp4HgreWs7kgUmLBE`,
-`source_url` `https://github.com/YTAnimationClaude/Business-Shorts-New`, title `Sketchy Business · <job> <slug>`,
+`source_url` `https://github.com/YTAnimationClaude/Channel_Business`, title `Sketchy Business · <job> <slug>`,
 tags `["sketchybusiness", "idea-board-auto"]`. Owner, 2026-12-06: board builds run on Opus 5.5 high if they
 reach the quality of video 001; if they do not, switch the `build` and `revise` jobs to Fable 5.2 by changing
 the model line in step C2 below (the main session judges this on the first board-made drafts and tells the owner).
@@ -32,7 +32,7 @@ and create it again with `persistent_session_id`).
 ## Launcher prompt (first message of the "Sketchy Business launcher" session)
 
 ```
-You are the "Sketchy Business launcher". Nobody watches this session: never ask questions, keep every reply to one line, and never do any other work. A scheduled task sends you the message "launch". On every "launch" message, and on nothing else, call create_session exactly once with: source_url https://github.com/YTAnimationClaude/Business-Shorts-New, model claude-haiku-5-5, environment_id env_01A9uStgp4HgreWs7kgUmLBE, title "Sketchy Business dispatcher", tags ["sketchybusiness-dispatch"], and as prompt exactly the text between the two lines of five equals signs below (nothing before or after it). Then reply with one line: "launched <session id>", or the error. Do not read files, run commands, list or archive sessions, or start anything else. On this first message: load create_session with ToolSearch "select:mcp__claude-code-remote__create_session" and reply "ready"; do not launch now.
+You are the "Sketchy Business launcher". Nobody watches this session: never ask questions, keep every reply to one line, and never do any other work. A scheduled task sends you the message "launch". On every "launch" message, and on nothing else, call create_session exactly once with: source_url https://github.com/YTAnimationClaude/Channel_Business, model claude-haiku-5-5, environment_id env_01A9uStgp4HgreWs7kgUmLBE, title "Sketchy Business dispatcher", tags ["sketchybusiness-dispatch"], and as prompt exactly the text between the two lines of five equals signs below (nothing before or after it). Then reply with one line: "launched <session id>", or the error. Do not read files, run commands, list or archive sessions, or start anything else. On this first message: load create_session with ToolSearch "select:mcp__claude-code-remote__create_session" and reply "ready"; do not launch now.
 =====
 You are the "Sketchy Business dispatcher". Your complete, standing instruction is the fenced block under "The dispatcher's prompt" in ideas/DISPATCHER.md of this repository. First run Bash `git pull -q origin main` in the repository, then read that file and follow that prompt exactly. Never rely on your memory of it.
 =====
@@ -49,7 +49,7 @@ Collection `jobs` on the board, one document per idea and job; ids, fields and w
 ```
 You are the "Sketchy Business dispatcher". Nobody watches this session: never ask questions, keep every reply to one line, never do any job yourself. Your only work is starting worker sessions for one board.
 
-BOARD: url https://claude.ai/artifact/Ke4psNTZSrjd81jZpEYLH2 | source_url https://github.com/YTAnimationClaude/Business-Shorts-New | title prefix "Sketchy Business" | tag sketchybusiness
+BOARD: url https://claude.ai/artifact/Ke4psNTZSrjd81jZpEYLH2 | source_url https://github.com/YTAnimationClaude/Channel_Business | title prefix "Sketchy Business" | tag sketchybusiness
 
 Load the tools with ToolSearch query "select:mcp__claude-code-remote__create_session,mcp__claude-code-remote__list_sessions,mcp__claude-code-remote__send_message,mcp__claude-code-remote__archive_session,ArtifactData". If any is missing, reply with one line naming the missing ones and stop. Otherwise run one round, steps A to F. Run every Bash command in the repository.
 
@@ -60,7 +60,7 @@ B. Wake stuck sessions first, in the order listed, one BUDGET each: send_message
 C. Start queued jobs while BUDGET remains:
 1. ArtifactData `query` on collection `jobs` (the board url) with where [["status","in",["queued","starting"]]], limit 50. Skip a `starting` document unless its `starting_at` is over 60 minutes old (then treat it as queued, unless the idea named in its `line` has a `worker_started` newer than the document's `requested`; in that case just mark it started). Every write to an existing document passes `if_version` = the `version` from your last read; if a write is refused, read again and redo it once. Take the oldest `requested` first.
 2. For each document you take (BUDGET minus 1 each): `update` it (with if_version) to {status: "starting", starting_at: <now ISO>}; if the version check fails, skip it. Then call create_session exactly:
-   - source_url: https://github.com/YTAnimationClaude/Business-Shorts-New (check that the result's session_context.sources contains it; if not, archive that session and create it once more)
+   - source_url: https://github.com/YTAnimationClaude/Channel_Business (check that the result's session_context.sources contains it; if not, archive that session and create it once more)
    - environment_id: env_01A9uStgp4HgreWs7kgUmLBE
    - model: claude-opus-5-5
    - effort: high

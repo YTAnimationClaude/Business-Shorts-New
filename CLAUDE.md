@@ -1,3 +1,7 @@
+# MOVED (owner, 2026-12-06): this channel now lives in YTAnimationClaude/Channel_Business
+
+Sketchy Business was moved, with its history and branches, to https://github.com/YTAnimationClaude/Channel_Business (its GitHub secrets hold the channel's YouTube keys). This repository is no longer used: do not work or push here. A session started on this repository stops and tells the owner to start it on Channel_Business.
+
 # Business Shorts New
 
 YouTube Shorts about famous companies, in the animation style of the two videos in `reference/`. Everything
